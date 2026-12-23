@@ -2,9 +2,9 @@
   {
     "id": "dhaba-chicken-curry",
     "title": "Dhaba-Style Chicken Curry",
-    "alt": "Dhaba-style chicken curry served in a copper handi, garnished with coriander",
-    "width": 672,
-    "height": 1000,
+    "alt": "Chicken curry with coriander in a copper kadai",
+    "width": 512,
+    "height": 512,
     "time": "45 min",
     "level": "Medium",
     "servings": "Serves 4",
@@ -12,14 +12,17 @@
     "spices": {
       "chicken-masala": "Chicken Masala",
       "lal-mirch-powder": "Lal Mirch"
-    }
+    },
+    "tile": 0,
+    "diet": "meat",
+    "featureOrder": 3
   },
   {
     "id": "malwa-mutton-biryani",
     "title": "Malwa Mutton Biryani",
-    "alt": "Malwa mutton biryani in a copper handi with saffron rice, boiled egg and mint",
-    "width": 1000,
-    "height": 1000,
+    "alt": "Mutton biryani with long-grain rice, mint and fried onions",
+    "width": 512,
+    "height": 512,
     "time": "90 min",
     "level": "Advanced",
     "servings": "Serves 6",
@@ -27,14 +30,16 @@
     "spices": {
       "mutton-masala": "Meat Masala",
       "garam-masala": "Garam Masala"
-    }
+    },
+    "tile": 1,
+    "diet": "meat"
   },
   {
     "id": "amritsari-chole",
     "title": "Amritsari Chole",
-    "alt": "Amritsari chole — chickpeas in a dark tangy gravy, topped with coriander",
-    "width": 980,
-    "height": 980,
+    "alt": "Chole with onion slices and a green chilli",
+    "width": 512,
+    "height": 512,
     "time": "60 min",
     "level": "Easy",
     "servings": "Serves 4",
@@ -42,14 +47,16 @@
     "spices": {
       "garam-masala": "Garam Masala",
       "dhaniya-powder": "Dhaniya"
-    }
+    },
+    "tile": 2,
+    "diet": "veg"
   },
   {
     "id": "tandoori-paneer-tikka",
     "title": "Tandoori Paneer Tikka",
-    "alt": "Tandoori paneer tikka skewers with charred peppers and onion",
-    "width": 667,
-    "height": 1000,
+    "alt": "Paneer tikka skewers with charred peppers",
+    "width": 512,
+    "height": 512,
     "time": "35 min",
     "level": "Easy",
     "servings": "Serves 4",
@@ -57,14 +64,17 @@
     "spices": {
       "lal-mirch-powder": "Lal Mirch",
       "garam-masala": "Garam Masala"
-    }
+    },
+    "tile": 3,
+    "diet": "veg",
+    "featureOrder": 2
   },
   {
     "id": "indori-kanda-poha",
     "title": "Indori Kanda Poha",
-    "alt": "Indori kanda poha topped with sev, coriander and a wedge of lime",
-    "width": 736,
-    "height": 990,
+    "alt": "Golden poha with peanuts, sev and pomegranate",
+    "width": 512,
+    "height": 512,
     "time": "20 min",
     "level": "Easy",
     "servings": "Serves 6",
@@ -72,14 +82,17 @@
     "spices": {
       "poha-masala": "Poha Masala",
       "haldi-powder": "Haldi"
-    }
+    },
+    "tile": 4,
+    "diet": "veg",
+    "featureOrder": 1
   },
   {
     "id": "ratlami-sev",
     "title": "Ratlami-Style Sev",
-    "alt": "A plate piled high with crisp Ratlami-style sev",
-    "width": 554,
-    "height": 554,
+    "alt": "A bowl of golden Ratlami sev",
+    "width": 512,
+    "height": 512,
     "time": "40 min",
     "level": "Medium",
     "servings": "Serves 2",
@@ -87,6 +100,8 @@
     "spices": {
       "green-chilli-powder": "Green Chilli Powder",
       "haldi-powder": "Haldi"
-    }
+    },
+    "tile": 5,
+    "diet": "veg"
   }
 ]

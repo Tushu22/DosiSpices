@@ -1,0 +1,13 @@
+<article class="product-card" id="{{id}}" data-category="{{category}}" data-dishes="{{dishes}}">
+  <a class="pack" href="{{page}}" tabindex="-1" aria-hidden="true">
+    {{backdrop}}<img src="assets/products/{{id}}.jpg" alt="{{alt}}" loading="lazy" width="{{width}}" height="{{height}}">
+  </a>
+  <div class="product-copy">
+    <span class="caption">{{label}}</span>
+    <h3><a href="{{page}}">{{name}}</a></h3>
+    <p>{{description}}</p>
+    <div class="card-base"><span>{{detail}}</span>
+      <a class="product-card__cta text-link" href="{{link}}" aria-label="{{action}} · {{name}}">{{action}} {{diagonal}}</a>
+    </div>
+  </div>
+</article>

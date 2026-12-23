@@ -8,7 +8,8 @@
     "alt": "Dosi Spices Haldi Powder pack with a bowl of golden turmeric powder and fresh turmeric roots",
     "width": 960,
     "height": 1280,
-    "featured": true
+    "featured": true,
+    "tip": "For an even golden colour in poha, stir the haldi into the tempering just before adding the softened rice flakes."
   },
   {
     "id": "lal-mirch-powder",
@@ -19,7 +20,8 @@
     "alt": "Dosi Spices Lal Mirch Powder pack beside a brass bowl of vibrant red chilli powder and dried red chillies",
     "width": 1152,
     "height": 1280,
-    "featured": true
+    "featured": true,
+    "tip": "For paneer tikka, mix the chilli powder into the curd first so the marinade coats each cube evenly."
   },
   {
     "id": "dhaniya-powder",
@@ -29,7 +31,8 @@
     "detail": "₹10 sachets · bulk packs",
     "alt": "Dosi Spices Dhaniya Powder pack with coriander seeds, fresh coriander and a bowl of ground dhaniya",
     "width": 1050,
-    "height": 1400
+    "height": 1400,
+    "tip": "For chole, stir the coriander into the onion and tomato base with a splash of water before adding the chickpeas."
   },
   {
     "id": "green-chilli-powder",
@@ -40,7 +43,8 @@
     "detail": "500g pack",
     "alt": "Dosi Spices Green Chilli Powder 500g pack — sev ke liye special — with bowls of green chilli powder and fresh green chillies",
     "width": 1024,
-    "height": 1280
+    "height": 1280,
+    "tip": "For a batch of sev, sift the chilli powder with the besan before mixing the dough. This spreads the heat through each strand."
   },
   {
     "id": "poha-masala",
@@ -51,7 +55,8 @@
     "alt": "Dosi Spices Super Deluxe Hing Jeerevan Poha Masala — golden masala heap in a cloth sack beside a plate of poha",
     "width": 1050,
     "height": 1400,
-    "featured": true
+    "featured": true,
+    "tip": "Sprinkle over warm poha just before serving, then finish with sev, chopped onion and a squeeze of lemon."
   },
   {
     "id": "garam-masala",
@@ -61,7 +66,8 @@
     "detail": "₹10 sachets · pouches",
     "alt": "Dosi Spices Garam Masala pouch surrounded by bay leaf, cinnamon, black pepper and star anise",
     "width": 1050,
-    "height": 1400
+    "height": 1400,
+    "tip": "For a fragrant finish, stir a pinch into dal after turning off the heat. Cover briefly before serving."
   },
   {
     "id": "chicken-masala",
@@ -71,7 +77,8 @@
     "detail": "₹10 sachets",
     "alt": "Dosi Spices Chicken Masala ₹10 sachet strips",
     "width": 953,
-    "height": 1280
+    "height": 1280,
+    "tip": "For a dhaba-style gravy, mix the masala with a little water and cook it into the onion and tomato base."
   },
   {
     "id": "mutton-masala",
@@ -81,7 +88,8 @@
     "detail": "₹10 sachets",
     "alt": "Dosi Spices Meat and Mutton Masala ₹10 sachet strips",
     "width": 720,
-    "height": 1280
+    "height": 1280,
+    "tip": "For biryani, work the masala into the curd marinade before layering the cooked meat with basmati rice."
   },
   {
     "id": "haldi-sachets",
@@ -91,7 +99,8 @@
     "detail": "30-sachet strips",
     "alt": "A strip of Dosi Spices Haldi Powder ₹10 sachets held in hand",
     "width": 853,
-    "height": 1280
+    "height": 1280,
+    "tip": "For a small kitchen or tiffin service, ask about the 30-sachet strip when requesting a quote."
   },
   {
     "id": "dhaniya-sachets",
@@ -101,7 +110,8 @@
     "detail": "Sachet strips",
     "alt": "Dosi Spices Dhaniya Powder sachets displayed among bowls of colourful spices",
     "width": 853,
-    "height": 1280
+    "height": 1280,
+    "tip": "Planning a kirana counter display? Include the number of coriander sachet strips and your delivery town in your enquiry."
   },
   {
     "id": "garam-masala-sachets",
@@ -111,6 +121,7 @@
     "detail": "Sachet strips",
     "alt": "Dosi Spices Garam Masala ₹10 sachet strips",
     "width": 720,
-    "height": 1280
+    "height": 1280,
+    "tip": "Use a pinch to finish a small pot of dal or vegetable curry. For retail orders, ask about the number of sachets per strip."
   }
 ]

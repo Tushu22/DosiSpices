@@ -16,7 +16,55 @@ async function load(url, width) {
 async function run() {
   for (const width of [320, 390, 768, 1024, 1440]) {
     for (const page of ['index','products','recipes','about','contact']) {
-      const doc = await load(page + '.html', width)
+      const doc = await load(page === 'index' ? '/index.html' : '/' + page + '/', width)
+      if (page === 'index') {
+        const next = doc.querySelector('[data-step="1"]')
+        const back = doc.querySelector('[data-step="-1"]')
+        const active = () => doc.querySelector('.spotlight a:not([hidden])').href
+        for (const id of ['haldi-powder', 'garam-masala', 'lal-mirch-powder']) {
+          next.click()
+          check(active().endsWith('/products/' + id + '/'), 'Featured link ' + id)
+          check(doc.querySelectorAll('.scene img.current').length === 1, 'Exactly one scene')
+        }
+        back.click()
+        check(active().endsWith('/garam-masala/'), 'Previous slide wraps')
+        const reel = doc.querySelector('.hero .spice-reel')
+        const reelStyle = frame.contentWindow.getComputedStyle(reel)
+        check(reelStyle.backgroundImage === 'none' && reelStyle.pointerEvents === 'none', 'Transparent, hover-proof reel')
+        const groups = reel.querySelectorAll('.spice-reel__group')
+        const style = frame.contentWindow.getComputedStyle(reel.querySelector('.spice-reel__track'))
+        const reduced = frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (location.search === '?reduced') check(reduced, 'Browser must emulate reduced motion')
+        check(doc.querySelector('.motion').hidden === reduced, 'Show pause control only when motion is enabled')
+        check(style.animationName === (reduced ? 'none' : 'spice-loop'), 'Spice reel motion')
+        check(groups.length === 3 && groups[0].children.length === 8 && [...groups].every(group => group.isEqualNode(groups[0])), 'Spice reel repeat')
+        check(groups[0].offsetWidth * (groups.length - 1) >= doc.documentElement.clientWidth, 'Reel coverage')
+        if (!reduced) {
+          const [loop] = reel.querySelector('.spice-reel__track').getAnimations()
+          check(loop.playState === 'running', 'Reel runs continuously')
+          const duration = loop.effect.getTiming().duration
+          loop.pause()
+          loop.currentTime = 0
+          const start = groups[0].getBoundingClientRect().left
+          loop.currentTime = duration / 2
+          check(groups[0].getBoundingClientRect().left < start, 'Reel moves left')
+          loop.currentTime = duration - 1
+          check(Math.abs(groups[1].getBoundingClientRect().left - start) < 1, 'Seamless reel restart')
+          loop.play()
+          const toggle = doc.querySelector('.motion')
+          toggle.click()
+          check(style.animationPlayState === 'paused', 'Pause reel')
+          toggle.click()
+          check(style.animationPlayState === 'running', 'Resume reel')
+        }
+      }
+      if (page === 'recipes') {
+        for (const diet of ['veg','meat','all']) {
+          doc.querySelector('[data-diet="' + diet + '"]').click()
+          const cards = [...doc.querySelectorAll('.recipe-card:not([hidden])')]
+          check(cards.length && cards.every(c => diet === 'all' || c.dataset.kind === diet), 'Recipe filter')
+        }
+      }
       if (width < 1024) {
         doc.querySelector('.nav-toggle').click()
         check(doc.querySelector('main').inert, 'Menu open')
@@ -24,16 +72,27 @@ async function run() {
         check(!doc.querySelector('main').inert, 'Menu close')
       }
     }
+    const range = await load('/products/', width)
+    const products = [...range.querySelectorAll('.product-card h3 a')].map(a => [a.href, a.textContent])
+    for (const [href, name] of products) {
+      const detail = await load(href, width)
+      check(detail.querySelector('h1').textContent === name, 'Product detail ' + name)
+      check(detail.querySelector('.detail-links a').href.includes('/contact/?product='), 'Product CTA')
+    }
+    const missing = await load('/missing/nested/page', width)
+    check(missing.querySelector('.missing') && missing.querySelector('link[rel=stylesheet]').sheet, 'Nested 404')
     report.textContent += 'All pages at ' + width + 'px\n'
   }
-  const catalog = await load('products.html?category=ground', 390)
+  const trade = await load('/contact/?interest=distribution#enquiry', 390)
+  check(trade.querySelector('#cf-interest').value === 'distribution', 'Trade enquiry')
+  const catalog = await load('/products/?category=ground', 390)
   const visible = () => [...catalog.querySelectorAll('.product-card')].filter(c => c.offsetWidth)
   check(visible().length === 4, 'Category link')
   const search = catalog.querySelector('input')
   search.value = 'Turmeric'
   search.dispatchEvent(new Event('input'))
   check(visible().length === 1 && visible()[0].id === 'haldi-powder', 'Search')
-  const url = visible()[0].querySelector('a').href
+  const url = visible()[0].querySelector('.product-card__cta').href
   search.value = 'paneer tikka'
   search.dispatchEvent(new Event('input'))
   check(visible().length === 1 && visible()[0].id === 'lal-mirch-powder', 'Dish search')

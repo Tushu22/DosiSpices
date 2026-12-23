@@ -5,3 +5,5 @@ node_modules/
 .claude/settings.local.json
 Thumbs.db
 .DS_Store
+/products/*/index.html
+/404.html

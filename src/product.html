@@ -1,0 +1,23 @@
+<main id="main" class="detail">
+  <section class="container detail-grid">
+    <div class="detail-photo">
+      <img src="assets/products/{{id}}.jpg" alt="{{alt}}" width="{{width}}" height="{{height}}" fetchpriority="high">
+    </div>
+    <div class="detail-copy">
+      <nav aria-label="Breadcrumb" class="detail-nav">
+        <a href="index.html">Home</a> / <a href="products.html">Products</a> /
+        <span aria-current="page">{{name}}</span>
+      </nav>
+      <span class="eyebrow">{{category}}</span>
+      <h1>{{name}}</h1>
+      <p>{{description}}</p>
+      {{tip}}
+      <strong>{{detail}}</strong>
+      <div class="detail-links">
+        <a class="btn btn--primary" href="contact.html?product={{id}}#enquiry">Enquire about this product</a>
+        <a class="btn btn--ghost" href="products.html#{{id}}">View full range</a>
+      </div>
+      {{pairings}}
+    </div>
+  </section>
+</main>

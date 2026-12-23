@@ -1,11 +1,16 @@
-import { readFileSync, writeFileSync, cpSync, existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, unlinkSync, cpSync, existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { dirname, extname } from 'node:path'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
+import { categories, escape, productFile, route } from './src/site.mjs'
+import { metadata, crawlFiles } from './src/seo.mjs'
+import { analytics } from './src/analytics.mjs'
+
+import { arrow, diagonal, dishPhoto, scenePhotos, spotlight, menu, spiceReel } from './src/home-cards.mjs'
+
 const read = path => readFileSync(path, 'utf8').replaceAll('\r', '')
 const version = path => createHash('sha256').update(read(path)).digest('hex').slice(0, 10)
-const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const products = JSON.parse(read('src/products.json'))
 const layout = read('src/layout.html')
 const ids = new Set()
@@ -13,7 +18,7 @@ for (const product of products) {
   const { id, category, width, height } = product
   assert(/^[a-z0-9-]+$/.test(id) && !ids.has(id), 'Invalid or duplicate product ' + id)
   ids.add(id)
-  assert(['ground', 'blends', 'sachets'].includes(category), id)
+  assert(Object.hasOwn(categories, category), id)
   assert([width, height].every(n => Number.isInteger(n) && n > 0), id)
   for (const key of ['name', 'description', 'detail', 'alt']) assert(product[key]?.trim(), id + ' missing ' + key)
 }
@@ -27,12 +32,17 @@ function recipeCard(recipe) {
   recipeIds.add(recipe.id)
   assert([recipe.width, recipe.height].every(n => Number.isInteger(n) && n > 0), recipe.id)
   assert(/^[a-z0-9-]+$/.test(recipe.id), recipe.id)
+  assert(['veg', 'meat'].includes(recipe.diet), 'Invalid diet for ' + recipe.id)
+  if (recipe.tile != null) {
+    assert(Number.isInteger(recipe.tile) && recipe.tile >= 0 && recipe.tile < 6, 'Invalid dish tile for ' + recipe.id)
+  }
   const links = Object.entries(recipe.spices).map(([id, label]) => {
     assert(ids.has(id), 'Unknown spice ' + id)
     dishes.get(id).push(recipe.title)
-    return '<a class="pill" href="products.html#' + id + '">' + escape(label) + '</a>'
+    return '<a class="pill" href="' + productFile(id) + '">' + escape(label) + diagonal + '</a>'
   })
   return template.replace(/{{(\w+)}}/g, (_, key) => {
+    if (key === 'photo') return dishPhoto(recipe)
     if (key === 'spices') return links.join(' ')
     assert(recipe[key], recipe.id + ' missing ' + key)
     return escape(String(recipe[key]))
@@ -40,29 +50,23 @@ function recipeCard(recipe) {
 }
 const recipeHtml = recipes.map(recipeCard).join('\n')
 
-
+const cardTemplate = read('src/product-card.html')
 function card(product, featured) {
-  const { id, width, height, category } = product
-  const name = escape(product.name)
-  const badge = product.badge ? ` <span class="pill">${escape(product.badge)}</span>` : ''
-  const link = featured ? 'products.html#' + id : 'contact.html?product=' + id + '#enquiry'
-  const action = featured ? 'Details' : 'Enquire'
-  return `<article class="product-card" id="${id}" data-dishes="${escape(dishes.get(id).join(" "))}" data-category="${category}">
-            <div class="product-card__media product-card__media--photo">
-              <img src="assets/products/${id}.jpg" alt="${escape(product.alt)}" loading="lazy" width="${width}" height="${height}">
-            </div>
-            <div class="product-card__body">
-              <h3>${name}${badge}</h3>
-              <p>${escape(product.description)}</p>
-              <div class="product-card__meta">
-                <span class="product-card__weights">${escape(product.detail)}</span>
-                <a class="product-card__cta" href="${link}" aria-label="${action} · ${name}">${action} <span aria-hidden="true">→</span></a>
-              </div>
-            </div>
-          </article>`
+  const { id, category } = product
+  const values = Object.fromEntries(Object.entries(product).map(([key, value]) => [key, escape(value)]))
+  return render(cardTemplate, {
+    ...values, diagonal, page: productFile(id), label: escape(product.badge || categories[category]),
+    backdrop: product.width * 4 === product.height * 3 ? '' :
+      `<img class="pack-backdrop" loading="lazy" src="assets/products/${id}.jpg" alt="">`,
+    dishes: escape(dishes.get(id).join(' ')),
+    link: featured ? productFile(id) : 'contact.html?product=' + id + '#enquiry',
+    action: featured ? 'Details' : 'Enquire'
+  })
 }
 
 const parts = {
+  arrow, diagonal, spiceReel, scenePhotos, spotlight: spotlight(products), menu: menu(recipes),
+  trade: render(read('src/trade.html'), { diagonal }),
   recipes: recipeHtml,
   js: version('js/main.js'), css: version('css/styles.css'),
   products: products.map(p => card(p, false)).join('\n          '),
@@ -71,23 +75,65 @@ const parts = {
   count: products.length
 }
 const pages = new Map()
+const tracking = analytics(process.env.GA4_MEASUREMENT_ID, version('js/analytics.js'))
+
+function render(template, values) {
+  return template.replace(/{{(\w+)}}/g, (_, key) => {
+    assert(Object.hasOwn(values, key), 'Unknown template field ' + key)
+    return values[key]
+  })
+}
+
+function addPage(file, main, title, description, product) {
+  const current = product ? 'products.html' : file
+  const active = layout.replace(/<nav class="(?:main-nav|mobile-nav)"[\s\S]*?<\/nav>/g,
+    nav => nav.replace(`href="${current}"`, `href="${current}" class="is-active" aria-current="${product ? 'true' : 'page'}"`))
+  const mail = file === 'contact.html' ? '<script async src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>' : ''
+  const shell = product ? active.replace('class="site-header"', 'class="site-header is-solid"') : active
+  const html = render(shell, {
+    ...parts, main, meta: metadata(file, title, description, products, product),
+    scripts: mail + (file === '404.html' ? '' : tracking)
+  })
+  assert(!pages.has(file), file)
+  pages.set(file, html.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- Generated by build.mjs. Edit the templates and data in src. -->'))
+}
+
+// Page templates store escaped HTML metadata. Convert to text for shared SEO rendering.
+const decode = text => text.replaceAll('&quot;', '"').replaceAll('&amp;', '&')
+
 for (const file of readdirSync('src/pages').filter(f => f.endsWith('.html'))) {
   const source = read('src/pages/' + file)
   const start = source.indexOf('<main')
   assert(start > 0, file)
-  const scripts = file === 'contact.html' ? '<script async src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>' : ''
-  const values = { ...parts, scripts, meta: source.slice(0, start).trim() }
-  const render = template => template.replace(/{{(\w+)}}/g, (_, key) => {
-    assert(Object.hasOwn(values, key), 'Unknown template field ' + key)
-    return values[key]
+  const head = source.slice(0, start)
+  const title = head.match(/<title>(.+)<\/title>/)?.[1]
+  const description = head.match(/<meta name="description" content="([^"]+)"/)?.[1]
+  assert(title && description, 'Missing metadata in ' + file)
+  addPage(file, render(source.slice(start).trim(), parts), decode(title), decode(description))
+}
+
+const detailTemplate = read('src/product.html')
+for (const product of products) {
+  const { id, name, category } = product
+  const pairings = recipes.filter(recipe => Object.hasOwn(recipe.spices, id))
+  const alternatives = products.filter(p => p.category === category && p.id !== id).slice(0, 3)
+  const links = pairings.length
+    ? pairings.map(r => `<a href="recipes.html#${r.id}">${escape(r.title)}</a>`)
+    : alternatives.map(p => `<a href="${productFile(p.id)}">${escape(p.name)}</a>`)
+  const values = Object.fromEntries(Object.entries(product).map(([key, value]) => [key, escape(value)]))
+  const main = render(detailTemplate, {
+    ...values, category: escape(categories[category]),
+    tip: product.tip ? `<p class="detail-tip">${escape(product.tip)}</p>` : "",
+    pairings: links.length ? `<div class="pairings"><h2>${pairings.length ? 'Cook with this spice' : 'More in this range'}</h2>${links.join(' ')}</div>` : ''
   })
-  values.main = render(source.slice(start).trim())
-  const active = layout.replace(/<nav class="(?:main-nav|mobile-nav)"[\s\S]*?<\/nav>/g,
-    nav => nav.replace(`href="${file}"`, `href="${file}" class="is-active" aria-current="page"`))
-  pages.set(file, render(active).replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- Generated by build.mjs. Edit src/pages/' + file + ' and src/layout.html. -->'))
+  addPage(productFile(id), main, name + ' | Dosi Spices, Mandsaur',
+    product.description + ' Enquire about pack sizes and supply from Mandsaur.', product)
 }
 
 // Validate the entire site before updating any public HTML.
+for (const [, url] of read('css/styles.css').matchAll(/url\(['"]?\.\.\/(assets\/[\w./-]+)['"]?\)/g)) {
+  assert(existsSync(url), 'Missing CSS image ' + url)
+}
 for (const [file, html] of pages) {
   const anchors = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1])
   assert.equal(new Set(anchors).size, anchors.length, 'Duplicate IDs in ' + file)
@@ -103,10 +149,46 @@ for (const [file, html] of pages) {
     } else assert(existsSync(target), url)
   }
 }
+// Remove only previously generated obsolete HTML, never arbitrary project files.
 mkdirSync('dist', { recursive: true })
-for (const path of ['assets', 'css', 'js']) cpSync(path, 'dist/' + path, { recursive: true })
-for (const [file, html] of pages) {
-  writeFileSync(file, html)
-  writeFileSync('dist/' + file, html)
+const outputs = new Set([...pages.keys()].map(file => {
+  const path = route(file).slice(1)
+  return file === '404.html' ? file : path + 'index.html'
+}))
+for (const entry of readdirSync('dist', { recursive: true })) {
+  const file = entry.replaceAll('\\', '/')
+  if (!file.endsWith('.html') || outputs.has(file)) continue
+  const path = 'dist/' + file
+  assert(read(path).startsWith('<!DOCTYPE html>\n<!-- Generated by build.mjs.'), 'Unexpected HTML in ' + path)
+  unlinkSync(path)
 }
-console.log(`Built ${pages.size} pages and ${products.length} products.`)
+for (const path of ['assets', 'css', 'js']) cpSync(path, 'dist/' + path, {
+  recursive: true,
+  filter: file => ['', '.png', '.jpg', '.css', '.js'].includes(extname(file))
+})
+// Templates use root-relative file names. Keep local file previews usable and
+// generate absolute site paths for nested production pages and 404 responses.
+function resolveLinks(html, prefix, production) {
+  return html.replace(/(href|src)="(?!https?:|tel:|mailto:|#)([^"]+)"/g, (_, attr, value) => {
+    const path = value.split(/[?#]/)[0]
+    const url = production && pages.has(path) ? route(path) + value.slice(path.length) : prefix + value
+    return attr + '="' + url + '"'
+  })
+}
+
+const redirects = []
+for (const [file, html] of pages) {
+  const prefix = '../'.repeat(file.split('/').length - 1)
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, resolveLinks(html, prefix, false))
+  const path = 'dist' + route(file)
+  const output = path.endsWith('/') ? path + 'index.html' : path
+  mkdirSync(dirname(output), { recursive: true })
+  writeFileSync(output, resolveLinks(html, '/', true))
+  if (file !== '404.html' && !file.includes('/')) redirects.push('/' + file + ' ' + route(file) + ' 301')
+}
+writeFileSync('dist/_redirects', redirects.join('\n') + '\n')
+for (const [file, contents] of Object.entries(crawlFiles([...pages.keys()]))) {
+  writeFileSync('dist/' + file, contents)
+}
+console.log(`Built ${pages.size} pages including ${products.length} product details and a 404 page.`)

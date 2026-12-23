@@ -1,36 +1,21 @@
-<title>Recipes — Dosi Spices | Cook With Our Spices</title>
-  <meta name="description" content="Signature recipes from the Dosi Spices kitchen — Indori poha, dhaba chicken curry, chole, paneer tikka, biryani and Ratlami sev, each built around our spices and blends.">
+<title>Indian Cooking Ideas &amp; Spice Pairings | Dosi Spices</title>
+  <meta name="description" content="Match Indian dishes with Dosi Spices. Explore Indori poha, dhaba chicken curry, chole, paneer tikka, biryani and Ratlami sev.">
 
 <main id="main">
-    <section class="page-hero on-dark">
-      <div class="container">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="index.html">Home</a>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-          <span aria-current="page">Recipes</span>
-        </nav>
-        <h1>From the <em>Dosi Kitchen</em></h1>
-        <p>Select a spice below any dish to find it in our range.</p>
-      </div>
-    </section>
-
-    <section aria-labelledby="recipes-grid-title">
-      <div class="container">
-        <h2 id="recipes-grid-title" style="position:absolute;left:-9999px">All recipes</h2>
-        <div class="grid grid--3">
-          {{recipes}}
-        </div>
-      </div>
-    </section>
-
-    <section class="cta-band on-dark" aria-labelledby="cta-title">
-      <div class="container">
-        <span class="eyebrow" style="justify-content:center">Stock Your Pantry</span>
-        <h2 id="cta-title">Every Recipe Starts With the <em>Right Spice</em></h2>
-        <p>Find the blends behind these dishes in our spice library.</p>
-        <div class="btn-row">
-          <a href="products.html" class="btn btn--gold">Shop the Range</a>
-        </div>
-      </div>
-    </section>
-  </main>
+  <section class="page-hero on-dark kitchen">
+    <div class="container">
+      <span class="eyebrow">Recipes &amp; pairings</span>
+      <h1>The Dosi <em>kitchen.</em></h1>
+      <p>Choose a dish and find the spices that bring it to life.</p>
+    </div>
+  </section>
+  <section aria-label="Cooking ideas" class="container shelf">
+    <div class="dish-filter" role="group" aria-label="Filter dishes">
+      <button data-diet="all" aria-pressed="true">All dishes</button>
+      <button data-diet="veg" aria-pressed="false">Vegetarian</button>
+      <button data-diet="meat" aria-pressed="false">Chicken &amp; mutton</button>
+    </div>
+    <div class="grid">{{recipes}}</div>
+  </section>
+  {{trade}}
+</main>

@@ -5,22 +5,25 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 
+const reduced = process.argv.includes('--reduced-motion')
 const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname
   if (path === '/') return res.end(readFileSync('tests/check.html'))
-  if (!/^\/[\w/-]+\.(html|css|js|jpg|png)$/.test(path)) return res.writeHead(404).end()
+  const file = path.endsWith('/') ? path + 'index.html' : path
+  if (!/^\/[\w/-]+\.(html|css|js|jpg|png)$/.test(file)) return res.writeHead(404, {'Content-Type':'text/html'}).end(readFileSync('dist/404.html'))
   const type = {html:'text/html', js:'text/javascript', css:'text/css', jpg:'image/jpeg', png:'image/png'}
-  res.setHeader('Content-Type', type[path.split('.').pop()])
+  res.setHeader('Content-Type', type[file.split('.').pop()])
   // Keep network requests, including the real mail SDK, out of the test.
   res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'")
-  try { res.end(readFileSync('dist' + path)) } catch { res.writeHead(404).end() }
+  try { res.end(readFileSync('dist' + file)) } catch { res.writeHead(404).end() }
 })
 server.listen(0, '127.0.0.1', () => {
   const browser = process.env.CHROME || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
   const chrome = spawn(browser, [
     '--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking',
+    ...(reduced ? ['--force-prefers-reduced-motion'] : []),
     '--user-data-dir=' + mkdtempSync(join(tmpdir(), 'dosi-test-')),
-    '--virtual-time-budget=12000', '--dump-dom', 'http://127.0.0.1:' + server.address().port + '/'
+    '--virtual-time-budget=30000', '--dump-dom', 'http://127.0.0.1:' + server.address().port + (reduced ? '/?reduced' : '/')
   ], {windowsHide:true, timeout:30000})
   let output = '', errors = ''
   chrome.stdout.on('data', chunk => output += chunk)
