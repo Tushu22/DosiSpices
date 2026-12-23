@@ -1,0 +1,61 @@
+<!doctype html>
+<pre></pre>
+<iframe height="800"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+const report = document.querySelector('pre')
+const check = (ok, message) => { if (!ok) throw Error(message) }
+async function load(url, width) {
+  frame.width = width
+  await new Promise(resolve => { frame.onload = resolve; frame.src = url })
+  const doc = frame.contentDocument
+  check(doc.documentElement.classList.contains('js'), 'Script failed ' + url)
+  check(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, 'Overflow ' + url + ' at ' + width)
+  return doc
+}
+async function run() {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    for (const page of ['index','products','recipes','about','contact']) {
+      const doc = await load(page + '.html', width)
+      if (width < 1024) {
+        doc.querySelector('.nav-toggle').click()
+        check(doc.querySelector('main').inert, 'Menu open')
+        doc.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))
+        check(!doc.querySelector('main').inert, 'Menu close')
+      }
+    }
+    report.textContent += 'All pages at ' + width + 'px\n'
+  }
+  const catalog = await load('products.html?category=ground', 390)
+  const visible = () => [...catalog.querySelectorAll('.product-card')].filter(c => c.offsetWidth)
+  check(visible().length === 4, 'Category link')
+  const search = catalog.querySelector('input')
+  search.value = 'Turmeric'
+  search.dispatchEvent(new Event('input'))
+  check(visible().length === 1 && visible()[0].id === 'haldi-powder', 'Search')
+  const url = visible()[0].querySelector('a').href
+  catalog.querySelector('[data-filter="blends"]').click()
+  check(!visible().length, 'Empty results')
+  catalog.querySelector('#reset-search').click()
+  check(visible().length === 11, 'Reset')
+  const contact = await load(url, 390)
+  const form = contact.querySelector('form')
+  const fields = form.elements
+  check(fields.product.value === 'haldi-powder' && fields.interest.value === 'product', 'Prefill')
+  form.requestSubmit()
+  check(fields.name.getAttribute('aria-invalid') === 'true', 'Validation')
+  fields.name.value = 'Test User'
+  fields.email.value = 'test@example.com'
+  fields.message.value = 'Please share pack sizes.'
+  form.requestSubmit()
+  check(contact.querySelector('#form-error.is-visible') && fields.message.value, 'Missing SDK')
+  let calls = 0, payload
+  frame.contentWindow.emailjs = {send(a,b,data) { calls++; payload = data; return Promise.resolve() }}
+  form.requestSubmit()
+  form.requestSubmit()
+  await new Promise(resolve => setTimeout(resolve, 50))
+  check(calls === 1 && payload.message.includes('Haldi Powder') && contact.querySelector('#form-success.is-visible'), 'Mock submission')
+  report.textContent += 'Search, navigation and form checks PASS'
+}
+run().catch(error => report.textContent += error.message)
+</script>

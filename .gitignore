@@ -1,0 +1,7 @@
+dist/
+node_modules/
+.netlify/
+.env*
+.claude/settings.local.json
+Thumbs.db
+.DS_Store

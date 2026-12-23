@@ -1,0 +1,116 @@
+[
+  {
+    "id": "haldi-powder",
+    "category": "ground",
+    "name": "Haldi Powder",
+    "description": "100% natural turmeric made from the finest selected whole haldi — deep golden colour and earthy aroma for everyday cooking.",
+    "detail": "₹10 sachets · bulk packs",
+    "alt": "Dosi Spices Haldi Powder pack with a bowl of golden turmeric powder and fresh turmeric roots",
+    "width": 960,
+    "height": 1280,
+    "featured": true
+  },
+  {
+    "id": "lal-mirch-powder",
+    "category": "ground",
+    "name": "Lal Mirch Powder",
+    "description": "Pure. Hot. Flavorful. Finely ground red chilli with vibrant natural colour, rich aroma and perfect heat — no added colours.",
+    "detail": "100% natural",
+    "alt": "Dosi Spices Lal Mirch Powder pack beside a brass bowl of vibrant red chilli powder and dried red chillies",
+    "width": 1152,
+    "height": 1280,
+    "featured": true
+  },
+  {
+    "id": "dhaniya-powder",
+    "category": "ground",
+    "name": "Dhaniya Powder",
+    "description": "Sweet, citrusy coriander ground from carefully selected seeds — the aromatic base of every good gravy and sabzi.",
+    "detail": "₹10 sachets · bulk packs",
+    "alt": "Dosi Spices Dhaniya Powder pack with coriander seeds, fresh coriander and a bowl of ground dhaniya",
+    "width": 1050,
+    "height": 1400
+  },
+  {
+    "id": "green-chilli-powder",
+    "category": "ground",
+    "name": "Green Chilli Powder",
+    "badge": "Sev Special",
+    "description": "Finest quality green chilli, ground for namkeen makers — the secret behind sharp, fragrant sev. तीखापन भी, स्वाद भी।",
+    "detail": "500g pack",
+    "alt": "Dosi Spices Green Chilli Powder 500g pack — sev ke liye special — with bowls of green chilli powder and fresh green chillies",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "id": "poha-masala",
+    "category": "blends",
+    "name": "Hing Jeerevan Poha Masala",
+    "description": "Super Deluxe — our signature blend for flavourful poha & snacks. Authentic taste, rich and aromatic, hygienically packed.",
+    "detail": "Signature blend",
+    "alt": "Dosi Spices Super Deluxe Hing Jeerevan Poha Masala — golden masala heap in a cloth sack beside a plate of poha",
+    "width": 1050,
+    "height": 1400,
+    "featured": true
+  },
+  {
+    "id": "garam-masala",
+    "category": "blends",
+    "name": "Garam Masala",
+    "description": "Whole spices roasted and freshly ground — rich aroma that brings authentic taste to every gravy, dal and biryani.",
+    "detail": "₹10 sachets · pouches",
+    "alt": "Dosi Spices Garam Masala pouch surrounded by bay leaf, cinnamon, black pepper and star anise",
+    "width": 1050,
+    "height": 1400
+  },
+  {
+    "id": "chicken-masala",
+    "category": "blends",
+    "name": "Chicken Masala",
+    "description": "A robust, dhaba-style blend for curries and gravies — थाली में सजा, स्वाद का मजा… Available in pocket-friendly sachets.",
+    "detail": "₹10 sachets",
+    "alt": "Dosi Spices Chicken Masala ₹10 sachet strips",
+    "width": 953,
+    "height": 1280
+  },
+  {
+    "id": "mutton-masala",
+    "category": "blends",
+    "name": "Meat / Mutton Masala",
+    "description": "Deep, warming spices balanced for rich meat curries — restaurant-style flavour from a single sachet.",
+    "detail": "₹10 sachets",
+    "alt": "Dosi Spices Meat and Mutton Masala ₹10 sachet strips",
+    "width": 720,
+    "height": 1280
+  },
+  {
+    "id": "haldi-sachets",
+    "category": "sachets",
+    "name": "Haldi ₹10 Sachets",
+    "description": "Single-use turmeric sachets for small households, tiffins and trial packs — same premium haldi, pocket-friendly price.",
+    "detail": "30-sachet strips",
+    "alt": "A strip of Dosi Spices Haldi Powder ₹10 sachets held in hand",
+    "width": 853,
+    "height": 1280
+  },
+  {
+    "id": "dhaniya-sachets",
+    "category": "sachets",
+    "name": "Dhaniya ₹10 Sachets",
+    "description": "Fresh-ground coriander in sealed single-use sachets — full aroma, zero waste, ideal for retail counters.",
+    "detail": "Sachet strips",
+    "alt": "Dosi Spices Dhaniya Powder sachets displayed among bowls of colourful spices",
+    "width": 853,
+    "height": 1280
+  },
+  {
+    "id": "garam-masala-sachets",
+    "category": "sachets",
+    "name": "Garam Masala ₹10 Sachets",
+    "description": "Our signature garam masala in single-use sachets — fresh aroma every time you open one.",
+    "detail": "Sachet strips",
+    "alt": "Dosi Spices Garam Masala ₹10 sachet strips",
+    "width": 720,
+    "height": 1280
+  }
+]
