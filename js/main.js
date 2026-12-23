@@ -45,31 +45,6 @@
     });
   }
 
-  /* ---------- Scroll reveal ---------- */
-  var revealEls = document.querySelectorAll(".reveal");
-  if (revealEls.length) {
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-      revealEls.forEach(function (el) {
-        el.classList.add("is-visible");
-      });
-    } else {
-      var io = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              io.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0, rootMargin: "0px 0px -40px 0px" }
-      );
-      revealEls.forEach(function (el) {
-        io.observe(el);
-      });
-    }
-  }
-
   /* ---------- Animated counters ---------- */
   var counters = document.querySelectorAll("[data-count]");
   if (counters.length) {
@@ -199,7 +174,7 @@
         button.setAttribute("aria-pressed", String(selected));
       });
       cards.forEach(card => {
-        const text = (card.textContent + " " + card.querySelector("img").alt).toLowerCase();
+        const text = (card.dataset.dishes + " " + card.textContent + " " + card.querySelector("img").alt).toLowerCase();
         const show = (category === "all" || category === card.dataset.category)
           && query.split(/\s+/).every(word => text.includes(word));
         card.hidden = !show;
@@ -307,7 +282,6 @@
       var btn = form.querySelector("button[type=submit]");
       var success = document.getElementById("form-success");
       var errorBox = document.getElementById("form-error");
-      if (errorBox) errorBox.classList.remove("is-visible");
       form.setAttribute("aria-busy", "true");
       btn.disabled = true;
       btn.textContent = "Sending…";

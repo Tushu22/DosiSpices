@@ -16,7 +16,7 @@ const server = createServer((req, res) => {
   try { res.end(readFileSync('dist' + path)) } catch { res.writeHead(404).end() }
 })
 server.listen(0, '127.0.0.1', () => {
-  const browser = process.env.CHROME || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+  const browser = process.env.CHROME || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
   const chrome = spawn(browser, [
     '--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking',
     '--user-data-dir=' + mkdtempSync(join(tmpdir(), 'dosi-test-')),
@@ -25,7 +25,7 @@ server.listen(0, '127.0.0.1', () => {
   let output = '', errors = ''
   chrome.stdout.on('data', chunk => output += chunk)
   chrome.stderr.on('data', chunk => errors += chunk)
-  chrome.on('close', (code) => { console.log(code,output.slice(0,300),errors.slice(0,300))
+  chrome.on('close', () => {
     server.close()
     const result = output.match(/<pre>(.*?)<\/pre>/s)?.[1]
     console.log(result || errors.slice(-500))

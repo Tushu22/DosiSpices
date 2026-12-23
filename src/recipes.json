@@ -1,0 +1,92 @@
+[
+  {
+    "id": "dhaba-chicken-curry",
+    "title": "Dhaba-Style Chicken Curry",
+    "alt": "Dhaba-style chicken curry served in a copper handi, garnished with coriander",
+    "width": 672,
+    "height": 1000,
+    "time": "45 min",
+    "level": "Medium",
+    "servings": "Serves 4",
+    "description": "Char-grilled chicken folded into a rustic, deep-red gravy. Our Chicken Masala and lal mirch give it that highway-dhaba colour and warmth.",
+    "spices": {
+      "chicken-masala": "Chicken Masala",
+      "lal-mirch-powder": "Lal Mirch"
+    }
+  },
+  {
+    "id": "malwa-mutton-biryani",
+    "title": "Malwa Mutton Biryani",
+    "alt": "Malwa mutton biryani in a copper handi with saffron rice, boiled egg and mint",
+    "width": 1000,
+    "height": 1000,
+    "time": "90 min",
+    "level": "Advanced",
+    "servings": "Serves 6",
+    "description": "Marinated mutton and long-grain basmati layered, sealed with dough and slow-steamed until every grain carries our Meat Masala.",
+    "spices": {
+      "mutton-masala": "Meat Masala",
+      "garam-masala": "Garam Masala"
+    }
+  },
+  {
+    "id": "amritsari-chole",
+    "title": "Amritsari Chole",
+    "alt": "Amritsari chole — chickpeas in a dark tangy gravy, topped with coriander",
+    "width": 980,
+    "height": 980,
+    "time": "60 min",
+    "level": "Easy",
+    "servings": "Serves 4",
+    "description": "Dark, tangy chickpeas simmered with tea leaves, dhaniya and garam masala — best mopped up with hot bhature.",
+    "spices": {
+      "garam-masala": "Garam Masala",
+      "dhaniya-powder": "Dhaniya"
+    }
+  },
+  {
+    "id": "tandoori-paneer-tikka",
+    "title": "Tandoori Paneer Tikka",
+    "alt": "Tandoori paneer tikka skewers with charred peppers and onion",
+    "width": 667,
+    "height": 1000,
+    "time": "35 min",
+    "level": "Easy",
+    "servings": "Serves 4",
+    "description": "Thick yogurt marinade stained red with our lal mirch, charred on skewers and finished with garam masala and lime.",
+    "spices": {
+      "lal-mirch-powder": "Lal Mirch",
+      "garam-masala": "Garam Masala"
+    }
+  },
+  {
+    "id": "indori-kanda-poha",
+    "title": "Indori Kanda Poha",
+    "alt": "Indori kanda poha topped with sev, coriander and a wedge of lime",
+    "width": 736,
+    "height": 990,
+    "time": "20 min",
+    "level": "Easy",
+    "servings": "Serves 6",
+    "description": "Steamed poha with onion and a mustard-curry leaf tadka, finished with a generous sprinkle of our Hing Jeerevan Poha Masala, sev and lime.",
+    "spices": {
+      "poha-masala": "Poha Masala",
+      "haldi-powder": "Haldi"
+    }
+  },
+  {
+    "id": "ratlami-sev",
+    "title": "Ratlami-Style Sev",
+    "alt": "A plate piled high with crisp Ratlami-style sev",
+    "width": 554,
+    "height": 554,
+    "time": "40 min",
+    "level": "Medium",
+    "servings": "Serves 2",
+    "description": "Crisp besan sev pressed fresh and fried golden, with the sharp kick of our sev-special Green Chilli Powder — तीखापन भी, स्वाद भी।",
+    "spices": {
+      "green-chilli-powder": "Green Chilli Powder",
+      "haldi-powder": "Haldi"
+    }
+  }
+]

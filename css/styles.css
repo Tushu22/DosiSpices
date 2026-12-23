@@ -67,7 +67,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -298,7 +298,7 @@ h4 {
   align-items: center;
   transition: background-color var(--dur-med) var(--ease-out),
     box-shadow var(--dur-med) var(--ease-out);
-  background: transparent;
+  background: linear-gradient(#17100c88, transparent);
 }
 
 .site-header.is-scrolled,
@@ -1191,14 +1191,6 @@ body.nav-open {
   transform: scale(1.06);
 }
 
-.recipe--butter-chicken { --recipe-bg: radial-gradient(circle at 70% 30%, rgba(227, 122, 28, 0.65), transparent 55%), linear-gradient(150deg, #57230d, #1a1310); }
-.recipe--poha           { --recipe-bg: radial-gradient(circle at 70% 30%, rgba(227, 180, 40, 0.6), transparent 55%), linear-gradient(150deg, #57430d, #1a1310); }
-.recipe--sev            { --recipe-bg: radial-gradient(circle at 70% 30%, rgba(140, 170, 60, 0.55), transparent 55%), linear-gradient(150deg, #33420f, #1a1310); }
-.recipe--biryani        { --recipe-bg: radial-gradient(circle at 70% 30%, rgba(227, 154, 28, 0.6), transparent 55%), linear-gradient(150deg, #4a3413, #1a1310); }
-.recipe--chole          { --recipe-bg: radial-gradient(circle at 70% 30%, rgba(160, 90, 30, 0.65), transparent 55%), linear-gradient(150deg, #40260f, #1a1310); }
-.recipe--paneer-tikka   { --recipe-bg: radial-gradient(circle at 70% 30%, rgba(196, 58, 27, 0.6), transparent 55%), linear-gradient(150deg, #4d1a0d, #1a1310); }
-.recipe--masala-chai    { --recipe-bg: radial-gradient(circle at 70% 30%, rgba(150, 100, 60, 0.7), transparent 55%), linear-gradient(150deg, #3d2817, #1a1310); }
-.recipe--sambar         { --recipe-bg: radial-gradient(circle at 70% 30%, rgba(190, 120, 40, 0.6), transparent 55%), linear-gradient(150deg, #45300f, #1a1310); }
 
 .recipe-card__body {
   padding: var(--sp-3);
@@ -1336,6 +1328,7 @@ body.nav-open {
 .journey {
   position: relative;
   height: 300vh;
+  padding: 0;
   background: var(--clay);
 }
 
@@ -2018,20 +2011,6 @@ html:not(.js) .journey__step {
   height: 20px;
 }
 
-/* ---------- Scroll reveal ---------- */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 650ms var(--ease-out), transform 650ms var(--ease-out);
-  transition-delay: calc(var(--reveal-i, 0) * 70ms);
-  will-change: opacity, transform;
-}
-
-.js .reveal.is-visible, .js .reveal:focus-within {
-  opacity: 1;
-  transform: none;
-}
-
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -2046,15 +2025,15 @@ html:not(.js) .journey__step {
     transition-duration: 0.01ms !important;
   }
 
-  .js .reveal {
-    opacity: 1;
-    transform: none;
-  }
+
 
   .marquee__track {
     animation: none;
   }
 
+}
+
+@media (prefers-reduced-motion: reduce), (max-height: 710px) {
   /* Spice Journey degrades to a plain stacked story — no pinning, no scrub */
   .journey {
     height: auto;
@@ -2145,7 +2124,7 @@ html:not(.js) .catalog-tools, html:not(.js) .nav-toggle, html:not(.js) .to-top {
   .filter-btn { padding-inline: .4rem; font-size: .85rem; }
   #product-search { max-width: none; }
 }
-@media (max-width: 1023px) {
+@media (scripting: none) and (max-width: 1023px) {
   html:not(.js) .mobile-nav {
     position: static;
     visibility: visible;
@@ -2156,5 +2135,19 @@ html:not(.js) .catalog-tools, html:not(.js) .nav-toggle, html:not(.js) .to-top {
     background: var(--clay);
   }
   html:not(.js) .mobile-nav a { font-size: .95rem; }
+}
+
+
+.stats { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+.stat { display: grid; font-size: .85rem; }
+.stat b { font: 600 2rem var(--font-display); }
+@media (max-width: 640px) {
+  .page-hero { padding-block: calc(var(--header-h) + 2rem) 2rem; }
+  .page-hero + section { padding-top: 2rem; }
+  .form-card { padding: 1.2rem; }
+  body:has(#contact-form) :is(.wa-float, .to-top) { display: none; }
+}
+@media (min-height: 711px) and (prefers-reduced-motion: no-preference) {
+  .js .journey__step:not(.is-active) { visibility: hidden; }
 }
 

@@ -34,6 +34,10 @@ async function run() {
   search.dispatchEvent(new Event('input'))
   check(visible().length === 1 && visible()[0].id === 'haldi-powder', 'Search')
   const url = visible()[0].querySelector('a').href
+  search.value = 'paneer tikka'
+  search.dispatchEvent(new Event('input'))
+  check(visible().length === 1 && visible()[0].id === 'lal-mirch-powder', 'Dish search')
+  search.value = 'Turmeric'
   catalog.querySelector('[data-filter="blends"]').click()
   check(!visible().length, 'Empty results')
   catalog.querySelector('#reset-search').click()
@@ -49,6 +53,10 @@ async function run() {
   fields.message.value = 'Please share pack sizes.'
   form.requestSubmit()
   check(contact.querySelector('#form-error.is-visible') && fields.message.value, 'Missing SDK')
+  frame.contentWindow.emailjs = {send() { return Promise.reject(new Error('Offline')) }}
+  form.requestSubmit()
+  await new Promise(resolve => setTimeout(resolve, 50))
+  check(contact.querySelector('#form-error.is-visible') && fields.message.value, 'Rejected submission')
   let calls = 0, payload
   frame.contentWindow.emailjs = {send(a,b,data) { calls++; payload = data; return Promise.resolve() }}
   form.requestSubmit()
