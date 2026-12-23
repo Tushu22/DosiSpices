@@ -80,20 +80,29 @@ a:hover .diagonal { translate:2px -2px }
 }
 .scene { position:absolute; inset:0; z-index:-1; overflow:hidden }
 .scene img {
-  position:absolute; width:100%; height:100%; object-fit:cover; object-position:48% 50%;
+  position:absolute; width:100%; height:100%; object-fit:cover; object-position:52% 50%;
   opacity:0; transition:opacity .85s ease;
 }
-@media (min-width:801px) {
-  .scene img { width:94%; right:0; object-position:31% 50% }
+/* Bound the banner by its native pixels on wide and scaled desktops. */
+@media (min-width:1101px) {
+  .scene {
+    --density:1;
+    margin:auto max(0px, 50% - 1280px / var(--density)) auto auto;
+    width:min(94%, 2560px / var(--density));
+    height:min(100%, 46vw, 992px / var(--density));
+    mask-image:linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+  }
+  @media (min-resolution:1.25dppx) { .scene { --density:1.25 } }
+  @media (min-resolution:1.5dppx) { .scene { --density:1.5 } }
+  @media (min-resolution:2dppx) { .scene { --density:2 } }
 }
 .scene img.current { opacity:1 }
 .hero.paused .scene img { transition:none }
 .scene::after {
   content:""; position:absolute; inset:0;
-  background:linear-gradient(#100603e8, transparent 23%, transparent 67%,#100603 100%),
-    linear-gradient(90deg,#100603 4%,#100603cc 35%,#10060388 44%,transparent 58%);
+  background:linear-gradient(#100603, #100603b3 8%, transparent 24%, transparent 72%, #100603d9 94%, #100603),
+    linear-gradient(90deg,#10060340 0%,#100603aa 35%,#10060399 45%,transparent 57%);
 }
-.dust { position:absolute; width:72%; height:100%; right:0; top:0; pointer-events:none }
 .intro .eyebrow { margin-bottom:1.55rem; letter-spacing:.19em }
 .intro h1 { font-size:clamp(4.3rem,7.2vw,8.35rem); line-height:.99; letter-spacing:-.05em; text-wrap:nowrap }
 .intro h1 em { color:#ffb643; letter-spacing:-.055em }
@@ -474,7 +483,7 @@ html:not(.js) :is(.motion,.spotlight button,.catalog-tools,.dish-filter,.nav-tog
   .intro h1 { font-size:7.35vw }
   .scene { inset:4% 0 0 }
   .scene::before { content:""; position:absolute; inset:0 0 auto; height:22%; background:linear-gradient(#100603,transparent); z-index:1 }
-  .scene img { object-position:43% 50% }
+  .scene img { object-position:59% 50% }
   .scene::after { background:linear-gradient(#100603ee,transparent 24%, transparent 66%,#100603),linear-gradient(90deg,#100603 4%,#1006039c 40%,transparent 68%) }
 }
 @media (max-width:1023px) {
@@ -498,9 +507,8 @@ html:not(.js) :is(.motion,.spotlight button,.catalog-tools,.dish-filter,.nav-tog
 @media (max-width:800px) {
   .hero-stage { flex-direction:column; align-items:stretch; padding:calc(var(--header-h) + 2.2rem) 0 0; min-height:auto }
   .scene { inset:auto; position:relative; order:2; aspect-ratio:1.55; margin-top:-.5rem; width:100%; max-height:430px }
-  .scene img { object-position:88% center }
+  .scene img { object-position:98% center }
   .scene::before { display:none }
-  .dust { width:100% }
   .scene::after { background:linear-gradient(#100603,transparent 24%,transparent 70%,#100603) }
   .intro { text-align:center; margin:0 auto }
   .intro h1 { font-size:clamp(3.2rem,11vw,5rem) }

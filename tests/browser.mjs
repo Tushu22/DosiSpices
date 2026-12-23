@@ -10,8 +10,8 @@ const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname
   if (path === '/') return res.end(readFileSync('tests/check.html'))
   const file = path.endsWith('/') ? path + 'index.html' : path
-  if (!/^\/[\w/-]+\.(html|css|js|jpg|png)$/.test(file)) return res.writeHead(404, {'Content-Type':'text/html'}).end(readFileSync('dist/404.html'))
-  const type = {html:'text/html', js:'text/javascript', css:'text/css', jpg:'image/jpeg', png:'image/png'}
+  if (!/^\/[\w/-]+\.(html|css|js|jpg|png|webp)$/.test(file)) return res.writeHead(404, {'Content-Type':'text/html'}).end(readFileSync('dist/404.html'))
+  const type = {html:'text/html', js:'text/javascript', css:'text/css', jpg:'image/jpeg', png:'image/png', webp:'image/webp'}
   res.setHeader('Content-Type', type[file.split('.').pop()])
   // Keep network requests, including the real mail SDK, out of the test.
   res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'")

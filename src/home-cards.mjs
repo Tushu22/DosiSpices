@@ -3,16 +3,17 @@ import { escape, productFile } from './site.mjs'
 export const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>'
 export const diagonal = arrow.replace('aria-hidden', 'class="diagonal" aria-hidden')
 
-// Each scene owns its link and the position of the spice plume in the two crops.
 const scenes = [
-  { id: 'lal-mirch-powder', image: 'mirch', x: .63, mobileX: .47, y: .51, drift: .105, color: '#ff8847', shades: '#ff5120 #ffab52 #d33711' },
-  { id: 'haldi-powder', image: 'haldi', x: .56, mobileX: .41, y: .51, drift: .085, color: '#ffca4c', shades: '#ffb91c #ffdf6b #f08a0b' },
-  { id: 'garam-masala', image: 'masala', x: .6, mobileX: .46, y: .55, drift: -.06, color: '#ffb673', shades: '#d57833 #ffbf69 #ae4a19' }
+  { id: 'lal-mirch-powder', image: 'mirch' },
+  { id: 'haldi-powder', image: 'haldi' },
+  { id: 'garam-masala', image: 'masala' }
 ]
 export const scenePhotos = scenes.map((s, i) =>
-  `<img src="assets/editorial/${s.image}.jpg" ${i ? 'fetchpriority="low"' : 'class="current" fetchpriority="high"'}
-          data-x="${s.x}" data-mobile-x="${s.mobileX}" data-y="${s.y}" data-drift="${s.drift}"
-          data-color="${s.color}" data-shades="${s.shades}" width="1881" height="836" alt="">`
+  `<picture>
+          <source type="image/webp" srcset="assets/editorial/${s.image}-2560.webp" width="2560" height="992">
+          <img src="assets/editorial/${s.image}.jpg" ${i ? 'fetchpriority="low"' : 'class="current" fetchpriority="high"'}
+            width="1881" height="836" alt="">
+        </picture>`
 ).join('\n        ')
 
 export function spotlight(products) {

@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=b49f8011c2">
+  <link rel="stylesheet" href="css/styles.css?v=0d5cde6318">
   <link rel="icon" type="image/png" href="assets/favicon.png">
 </head>
 <body>
@@ -63,16 +63,21 @@
   <section class="hero on-dark" aria-labelledby="hero-title">
     <div class="hero-stage">
       <div class="scene" aria-hidden="true">
-        <img src="assets/editorial/mirch.jpg" class="current" fetchpriority="high"
-          data-x="0.63" data-mobile-x="0.47" data-y="0.51" data-drift="0.105"
-          data-color="#ff8847" data-shades="#ff5120 #ffab52 #d33711" width="1881" height="836" alt="">
-        <img src="assets/editorial/haldi.jpg" fetchpriority="low"
-          data-x="0.56" data-mobile-x="0.41" data-y="0.51" data-drift="0.085"
-          data-color="#ffca4c" data-shades="#ffb91c #ffdf6b #f08a0b" width="1881" height="836" alt="">
-        <img src="assets/editorial/masala.jpg" fetchpriority="low"
-          data-x="0.6" data-mobile-x="0.46" data-y="0.55" data-drift="-0.06"
-          data-color="#ffb673" data-shades="#d57833 #ffbf69 #ae4a19" width="1881" height="836" alt="">
-        <canvas class="dust"></canvas>
+        <picture>
+          <source type="image/webp" srcset="assets/editorial/mirch-2560.webp" width="2560" height="992">
+          <img src="assets/editorial/mirch.jpg" class="current" fetchpriority="high"
+            width="1881" height="836" alt="">
+        </picture>
+        <picture>
+          <source type="image/webp" srcset="assets/editorial/haldi-2560.webp" width="2560" height="992">
+          <img src="assets/editorial/haldi.jpg" fetchpriority="low"
+            width="1881" height="836" alt="">
+        </picture>
+        <picture>
+          <source type="image/webp" srcset="assets/editorial/masala-2560.webp" width="2560" height="992">
+          <img src="assets/editorial/masala.jpg" fetchpriority="low"
+            width="1881" height="836" alt="">
+        </picture>
       </div>
       <div class="container intro">
         <span class="eyebrow">Mandsaur, Madhya Pradesh</span>
@@ -259,6 +264,6 @@
   </button>
 
   
-  <script src="js/main.js?v=3be8b481fe" defer></script>
+  <script src="js/main.js?v=799ba5eea5" defer></script>
 </body>
 </html>

@@ -139,7 +139,7 @@ for (const [file, html] of pages) {
   assert.equal(new Set(anchors).size, anchors.length, 'Duplicate IDs in ' + file)
   assert.equal(html.match(/<h1\b/g)?.length, 1, file)
   assert(!html.includes('href="#"') && !html.includes('�'), file)
-  for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+  for (const [, url] of html.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) {
     if (/^(https:|tel:|mailto:)/.test(url)) continue
     const [path, hash] = url.split('#')
     const target = path.split('?')[0] || file
@@ -164,12 +164,12 @@ for (const entry of readdirSync('dist', { recursive: true })) {
 }
 for (const path of ['assets', 'css', 'js']) cpSync(path, 'dist/' + path, {
   recursive: true,
-  filter: file => ['', '.png', '.jpg', '.css', '.js'].includes(extname(file))
+  filter: file => ['', '.png', '.jpg', '.webp', '.css', '.js'].includes(extname(file))
 })
 // Templates use root-relative file names. Keep local file previews usable and
 // generate absolute site paths for nested production pages and 404 responses.
 function resolveLinks(html, prefix, production) {
-  return html.replace(/(href|src)="(?!https?:|tel:|mailto:|#)([^"]+)"/g, (_, attr, value) => {
+  return html.replace(/(href|src|srcset)="(?!https?:|tel:|mailto:|#)([^"]+)"/g, (_, attr, value) => {
     const path = value.split(/[?#]/)[0]
     const url = production && pages.has(path) ? route(path) + value.slice(path.length) : prefix + value
     return attr + '="' + url + '"'

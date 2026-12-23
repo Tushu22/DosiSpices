@@ -45,21 +45,17 @@
     });
   }
 
-  // The images stay still. Individual grains follow short, curved paths through the light.
+  // Featured spice photos and the scrolling reel.
   const hero = document.querySelector('.hero');
   if (hero) {
     const photos = [...hero.querySelectorAll('.scene img')];
     const labels = [...hero.querySelectorAll('.spotlight a')];
     const toggle = hero.querySelector('.motion');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const canvas = hero.querySelector('canvas');
-    const ctx = canvas.getContext('2d');
-    let current = 0, paused = false, visible = true, frame = 0, elapsed = 0, last = 0;
-    let launch = 200;
+    let current = 0, paused = false;
 
     function change(direction) {
       current = (current + direction + photos.length) % photos.length;
-      launch = paused || motion.matches ? -Infinity : elapsed;
       photos.forEach((img, i) => {
         img.classList.toggle('current', i === current);
         labels[i].hidden = i !== current;
@@ -81,99 +77,18 @@
       touch = null;
     }, { passive: true });
 
-    const grains = Array.from({ length: 150 }, () => ({
-      start: Math.random(), x: Math.random() * .78 + .11,
-      y: Math.random() * .9 + .12, size: .45 + Math.random() * 1.4,
-      speed: .00009 + Math.random() * .00018, drift: Math.random() * 120 - 35
-    }));
-
-    // A short, staggered spray follows the direction of each photographed plume.
-    const narrow = window.matchMedia('(max-width: 800px)');
-    const plumes = photos.map(({ dataset: d }) => ({
-      x: Number(d.x), mobileX: Number(d.mobileX), y: Number(d.y),
-      drift: Number(d.drift), color: d.color, shades: d.shades.split(' ')
-    }));
-    const spray = Array.from({length: 620}, (_, i) => ({
-      delay: Math.random() * .42, lifetime: 1.1 + Math.random() * 1.2,
-      vx: (Math.random() + Math.random() - 1) * .49,
-      vy: .18 + Math.random() * .55, start: Math.random() * .11 - .055,
-      radius: .4 + Math.random() ** 3 * 2.3, shade: i % 3
-    }));
-    function burst(w, h) {
-      const age = (elapsed - launch) / 1000;
-      if (age < 0 || age > 2.8) return;
-      const plume = plumes[current];
-      const cx = narrow.matches ? plume.mobileX : plume.x;
-      const size = Math.min(1, w / 660);
-      for (const p of spray) {
-        const t = age - p.delay;
-        if (t <= 0 || t >= p.lifetime) continue;
-        const travel = 1 - Math.exp(-1.65 * t);
-        const x = (cx + p.start + (p.vx + plume.drift) * travel) * w;
-        const y = (plume.y - p.vy * travel + .14 * t * t) * h;
-        ctx.globalAlpha = .88 * Math.min(1, t * 7) * (1 - t / p.lifetime);
-        ctx.fillStyle = plume.shades[p.shade];
-        ctx.beginPath();
-        ctx.arc(x, y, p.radius * size, 0, 2 * Math.PI);
-        ctx.fill();
-      }
-    }
-
-    function resize() {
-      const scale = Math.min(1.5, window.devicePixelRatio || 1);
-      canvas.width = Math.round(canvas.clientWidth * scale);
-      canvas.height = Math.round(canvas.clientHeight * scale);
-      ctx?.setTransform(scale, 0, 0, scale, 0, 0);
-    }
-
-    function draw(now) {
-      if (now - last < 1000 / 45) {
-        frame = requestAnimationFrame(draw);
-        return;
-      }
-      elapsed += Math.min(50, now - last);
-      last = now;
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = plumes[current].color;
-      for (const g of grains) {
-        const t = (g.start + elapsed * g.speed) % 1;
-        const x = g.x * w + g.drift * t + 8 * Math.sin(6 * t);
-        const y = g.y * h - 195 * t + 97 * t * t;
-        ctx.globalAlpha = Math.sin(Math.PI * t) * .68;
-        ctx.beginPath();
-        ctx.arc(x, y, g.size, 0, 2 * Math.PI);
-        ctx.fill();
-      }
-      burst(w, h);
-      frame = requestAnimationFrame(draw);
-    }
-
-    function sync() {
-      cancelAnimationFrame(frame);
-      const stopped = paused || !visible || document.hidden || motion.matches;
-      hero.classList.toggle('paused', paused);
+    function syncMotion() {
       toggle.hidden = motion.matches;
-      if (motion.matches) ctx?.clearRect(0, 0, canvas.width, canvas.height);
-      if (ctx && !stopped) frame = requestAnimationFrame(draw);
+      hero.classList.toggle('paused', paused);
     }
     toggle.addEventListener('click', () => {
       paused = !paused;
       toggle.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
       toggle.querySelector('path').setAttribute('d', paused ? 'M7 4v16l13-8z' : 'M6 5h4v14H6zm8 0h4v14h-4z');
-      sync();
+      syncMotion();
     });
-    resize();
-    window.addEventListener('resize', resize);
-    motion.addEventListener('change', sync);
-    document.addEventListener('visibilitychange', sync);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(entries => {
-        visible = entries[0].isIntersecting;
-        sync();
-      }).observe(hero);
-    }
-    sync();
+    motion.addEventListener('change', syncMotion);
+    syncMotion();
   }
 
   const diets = document.querySelectorAll('[data-diet]');
