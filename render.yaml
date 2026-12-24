@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: dosispices-inventory
+    runtime: python
+    plan: free
+    region: singapore
+    autoDeployTrigger: off
+    buildCommand: python -m pip install -r inventory/requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 inventory.hosted:app
+    healthCheckPath: /healthz
+    envVars:
+      - key: DOSI_DATABASE_URL
+        sync: false
+      - key: SETUP_KEY
+        generateValue: true
