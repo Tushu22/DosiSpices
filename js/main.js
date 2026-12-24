@@ -45,59 +45,18 @@
     });
   }
 
-  // Featured spice photos and the scrolling reel.
-  const hero = document.querySelector('.hero');
-  if (hero) {
-    const photos = [...hero.querySelectorAll('.scene img')];
-    const labels = [...hero.querySelectorAll('.spotlight a')];
-    const toggle = hero.querySelector('.motion');
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let current = 0, paused = false;
-
-    function change(direction) {
-      current = (current + direction + photos.length) % photos.length;
-      photos.forEach((img, i) => {
-        img.classList.toggle('current', i === current);
-        labels[i].hidden = i !== current;
-      });
-    }
-    hero.querySelectorAll('[data-step]').forEach(button => {
-      button.addEventListener('click', () => change(Number(button.dataset.step)));
+  // One control pauses both the ingredient reel and the spice names.
+  const bannerToggle = document.querySelector('.reel-controls .motion');
+  if (bannerToggle) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncBanners = () => { bannerToggle.hidden = reduced.matches; };
+    reduced.addEventListener('change', syncBanners);
+    syncBanners();
+    bannerToggle.addEventListener('click', () => {
+      const paused = bannerToggle.closest('.hero').classList.toggle('paused');
+      bannerToggle.setAttribute('aria-label', paused ? 'Play spice banners' : 'Pause spice banners');
+      bannerToggle.querySelector('path').setAttribute('d', paused ? 'M7 4v16l13-8z' : 'M6 5h4v14H6zm8 0h4v14h-4z');
     });
-    const stage = hero.querySelector('.hero-stage');
-    const phone = window.matchMedia('(max-width: 800px)');
-    let touch;
-    stage.addEventListener('touchstart', e => {
-      touch = e.touches.length === 1 && !e.target.closest('a, button') ? e.touches[0] : null;
-    }, { passive: true });
-    stage.addEventListener('touchcancel', () => { touch = null; }, { passive: true });
-    stage.addEventListener('touchmove', e => {
-      if (!touch) return;
-      const finger = e.touches[0];
-      const dy = Math.abs(finger.clientY - touch.clientY);
-      if (dy > 12 && dy > Math.abs(finger.clientX - touch.clientX)) touch = null;
-    }, { passive: true });
-    stage.addEventListener('touchend', e => {
-      if (!touch) return;
-      const dx = e.changedTouches[0].clientX - touch.clientX;
-      const dy = e.changedTouches[0].clientY - touch.clientY;
-      const threshold = phone.matches ? 32 : 55;
-      if (Math.abs(dx) > Math.max(threshold, Math.abs(dy) * 1.5)) change(dx < 0 ? 1 : -1);
-      touch = null;
-    }, { passive: true });
-
-    function syncMotion() {
-      toggle.hidden = motion.matches;
-      hero.classList.toggle('paused', paused);
-    }
-    toggle.addEventListener('click', () => {
-      paused = !paused;
-      toggle.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
-      toggle.querySelector('path').setAttribute('d', paused ? 'M7 4v16l13-8z' : 'M6 5h4v14H6zm8 0h4v14h-4z');
-      syncMotion();
-    });
-    motion.addEventListener('change', syncMotion);
-    syncMotion();
   }
 
   const diets = document.querySelectorAll('[data-diet]');

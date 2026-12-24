@@ -11,6 +11,13 @@ async function load(url, width) {
   const doc = frame.contentDocument
   check(doc.documentElement.classList.contains('js'), 'Script failed ' + url)
   check(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, 'Overflow ' + url + ' at ' + width)
+  const chat = doc.querySelector('.wa-float')
+  const box = chat.getBoundingClientRect()
+  check(chat.href === doc.querySelector('.whatsapp').href && chat.href.startsWith('https://wa.me/918827051510?text='), 'WhatsApp destination')
+  check(frame.contentWindow.getComputedStyle(chat).position === 'fixed' &&
+    box.left >= 0 && box.left <= 24 && box.bottom <= frame.clientHeight && box.bottom >= frame.clientHeight - 24 &&
+    box.width >= 44 && chat.contains(doc.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)), 'Floating WhatsApp ' + url)
+  check(chat.querySelector('svg').getBBox().width > 0, 'WhatsApp icon')
   return doc
 }
 async function run() {
@@ -18,65 +25,72 @@ async function run() {
     for (const page of ['index','products','recipes','about','contact']) {
       const doc = await load(page === 'index' ? '/index.html' : '/' + page + '/', width)
       if (page === 'index') {
-        check(!doc.querySelector('.scene canvas'), 'Photos have no particle overlay')
-        const next = doc.querySelector('[data-step="1"]')
-        const back = doc.querySelector('[data-step="-1"]')
-        const active = () => doc.querySelector('.spotlight a:not([hidden])').href
+        const roots = doc.querySelector('#journey')
+        const shelf = doc.querySelector('.shelf').getBoundingClientRect()
+        check(Math.abs(roots.getBoundingClientRect().width - shelf.width) < 1, 'Roots follows shelf width')
+        check(roots.querySelector('img').src.endsWith('/mandi-spices.jpg'), 'New market image')
+        const stage = doc.querySelector('.hero-stage')
+        const photo = stage.querySelector('.hero-photo img')
+        const reduced = frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches
+        check(!doc.querySelector('.hero canvas, .intro-scroll, .spotlight, script[src*="intro.js"]'), 'Static hero')
+        check(frame.contentWindow.getComputedStyle(stage).position !== 'sticky', 'Normal homepage scrolling')
+        check(photo.src.endsWith('/wooden-spice-scoops.jpg') && photo.naturalWidth === 1199 && photo.naturalHeight === 848, 'Original scoop image')
+        check(stage.querySelectorAll('img').length === 1, 'Single hero photograph')
+        const actions = stage.querySelector('.actions').getBoundingClientRect()
+        const image = photo.getBoundingClientRect()
+        check(Math.abs(image.height - image.width * photo.naturalHeight / photo.naturalWidth) < 1 &&
+          image.left >= 0 && image.right <= doc.documentElement.clientWidth, 'Full hero image at ' + width)
+        const seal = stage.querySelector('.spice-seal').getBoundingClientRect()
+        check(seal.width >= 60 && seal.left >= 0 && seal.right <= doc.documentElement.clientWidth &&
+          (seal.left > actions.right || seal.top > actions.bottom), 'Seal visible and clear of actions at ' + width)
+        check(width <= 800 ? image.top > actions.bottom : image.left > actions.right, 'Hero photo clear of links at ' + width)
         if (width <= 680) {
-          const scene = doc.querySelector('.scene')
-          check(scene.getBoundingClientRect().top > doc.querySelector('.actions').getBoundingClientRect().bottom, 'Space above hero photo')
           for (const row of doc.querySelectorAll('.shelf .grid')) {
             check(row.scrollWidth > row.clientWidth && frame.contentWindow.getComputedStyle(row).scrollSnapType.includes('x'), 'Swipeable featured row')
           }
-          function touch(type, clientX, clientY) {
-            const point = { clientX, clientY }
-            scene.dispatchEvent(Object.assign(new Event(type, { bubbles:true }), { touches:[point], changedTouches:[point] }))
-          }
-          touch('touchstart', 160, 50)
-          touch('touchmove', 155, 95)
-          touch('touchend', 70, 99)
-          check(active().endsWith('/lal-mirch-powder/'), 'Scrolling keeps current spice')
-          touch('touchstart', 160, 50)
-          touch('touchend', 120, 53)
-          check(active().endsWith('/haldi-powder/'), 'Short horizontal swipe advances one spice')
-          back.click()
         }
-        for (const id of ['haldi-powder', 'garam-masala', 'lal-mirch-powder']) {
-          next.click()
-          check(active().endsWith('/products/' + id + '/'), 'Featured link ' + id)
-          check(doc.querySelectorAll('.scene img.current').length === 1, 'Exactly one scene')
-        }
-        back.click()
-        check(active().endsWith('/garam-masala/'), 'Previous slide wraps')
         const reel = doc.querySelector('.hero .spice-reel')
         const reelStyle = frame.contentWindow.getComputedStyle(reel)
         check(reelStyle.backgroundImage === 'none' && reelStyle.pointerEvents === 'none', 'Transparent, hover-proof reel')
-        const groups = reel.querySelectorAll('.spice-reel__group')
-        const style = frame.contentWindow.getComputedStyle(reel.querySelector('.spice-reel__track'))
-        const reduced = frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches
         if (location.search === '?reduced') check(reduced, 'Browser must emulate reduced motion')
         check(doc.querySelector('.motion').hidden === reduced, 'Show pause control only when motion is enabled')
-        check(style.animationName === (reduced ? 'none' : 'spice-loop'), 'Spice reel motion')
-        check(groups.length === 3 && groups[0].children.length === 8 && [...groups].every(group => group.isEqualNode(groups[0])), 'Spice reel repeat')
-        check(groups[0].offsetWidth * (groups.length - 1) >= doc.documentElement.clientWidth, 'Reel coverage')
-        if (!reduced) {
-          const [loop] = reel.querySelector('.spice-reel__track').getAnimations()
-          check(loop.playState === 'running', 'Reel runs continuously')
-          const duration = loop.effect.getTiming().duration
-          loop.pause()
-          loop.currentTime = 0
-          const start = groups[0].getBoundingClientRect().left
-          loop.currentTime = duration / 2
-          check(groups[0].getBoundingClientRect().left < start, 'Reel moves left')
-          loop.currentTime = duration - 1
-          check(Math.abs(groups[1].getBoundingClientRect().left - start) < 1, 'Seamless reel restart')
-          loop.play()
-          const toggle = doc.querySelector('.motion')
-          toggle.click()
-          check(style.animationPlayState === 'paused', 'Pause reel')
-          toggle.click()
-          check(style.animationPlayState === 'running', 'Resume reel')
+        const names = doc.querySelector('.hero .spice-names')
+        check(Math.abs(names.getBoundingClientRect().top - reel.getBoundingClientRect().bottom) < 1, 'Names immediately below photos')
+        check([...names.querySelector('.spice-reel__group').children].map(label => label.textContent).join('|') ===
+          'Haldi|Lal Mirch|Dhaniya|Green Chilli|Garam Masala|Poha Masala|Chicken Masala|Meat Masala', 'Original spice names')
+        for (const row of [reel, names]) {
+          const groups = row.querySelectorAll('.spice-reel__group')
+          const style = frame.contentWindow.getComputedStyle(row.querySelector('.spice-reel__track'))
+          check(style.animationName === (reduced ? 'none' : 'spice-loop'), 'Spice reel motion')
+          check(groups.length === 3 && groups[0].children.length === 8 && [...groups].every(group => group.isEqualNode(groups[0])), 'Spice reel repeat')
+          check(groups[0].offsetWidth * (groups.length - 1) >= doc.documentElement.clientWidth, 'Reel coverage')
+          if (!reduced) {
+            const [loop] = row.querySelector('.spice-reel__track').getAnimations()
+            check(loop.playState === 'running', 'Reel runs continuously')
+            const duration = loop.effect.getTiming().duration
+            loop.pause()
+            loop.currentTime = 0
+            const start = groups[0].getBoundingClientRect().left
+            loop.currentTime = duration / 2
+            check(groups[0].getBoundingClientRect().left < start, 'Reel moves left')
+            loop.currentTime = duration - 1
+            check(Math.abs(groups[1].getBoundingClientRect().left - start) < 1, 'Seamless reel restart')
+            loop.play()
+            const toggle = doc.querySelector('.motion')
+            toggle.click()
+            check(style.animationPlayState === 'paused', 'Pause reel')
+            toggle.click()
+            check(style.animationPlayState === 'running', 'Resume reel')
+          }
         }
+      }
+      if (page === 'contact') {
+        const name = doc.querySelector('#cf-name').getBoundingClientRect()
+        const submit = doc.querySelector('#contact-form [type=submit]').getBoundingClientRect()
+        check(!doc.querySelector('main img, .page-hero') && doc.querySelector('.site-header.is-solid'), 'Compact contact header')
+        check(name.top > doc.querySelector('.site-header').getBoundingClientRect().bottom && name.bottom < 300, 'First field above fold')
+        if (width >= 768) check(submit.bottom < 680, 'Submit visible on short desktop screens')
+        if (width < 960) check(doc.querySelector('.contact-details').getBoundingClientRect().top > submit.bottom, 'Form before contact details')
       }
       if (page === 'recipes') {
         for (const diet of ['veg','meat','all']) {
@@ -104,11 +118,8 @@ async function run() {
     report.textContent += 'All pages at ' + width + 'px\n'
   }
   const wide = await load('/index.html', 2560)
-  for (const photo of wide.querySelectorAll('.scene img')) {
-    check(photo.naturalWidth === 2560 && photo.naturalHeight === 992, '2K hero image: ' + photo.currentSrc)
-    check(photo.naturalWidth >= photo.clientWidth && photo.naturalHeight >= photo.clientHeight,
-      'Hero photo enlarged at 2560px: ' + photo.src)
-  }
+  const photo = wide.querySelector('.hero-photo img')
+  check(photo.naturalWidth >= photo.clientWidth && photo.naturalHeight >= photo.clientHeight, 'Hero photo fits at 2560px')
   const trade = await load('/contact/?interest=distribution#enquiry', 390)
   check(trade.querySelector('#cf-interest').value === 'distribution', 'Trade enquiry')
   const catalog = await load('/products/?category=ground', 390)

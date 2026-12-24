@@ -19,7 +19,7 @@ try {
   git('read-tree',base)
   git('add','--','.gitignore','inventory/hosted.py','inventory/server.py',
     'inventory/requirements.txt','inventory/schema.sql','inventory/web/index.html',
-    'inventory/web/styles.css','inventory/web/app.js','inventory/web/ui.js','render.yaml')
+    'inventory/web/styles.css','inventory/web/app.js','inventory/web/ui.js','inventory/web/analysis.js','inventory/web/theme.js','render.yaml')
   const tree=git('write-tree')
   const changed=git('diff','--cached','--name-only',base)
   if(changed) console.log(changed)

@@ -9,7 +9,7 @@ export function metadata(file, title, description, products, product) {
 
   const url = origin + route(file)
   const image = product ? origin + '/assets/products/' + product.id + '.jpg' : business.image
-  const alt = product?.alt || 'Lal mirch powder and whole red chillies around a brass bowl'
+  const alt = product?.alt || 'Eight wooden scoops of whole and ground spices with dried red chillies on a dark surface'
   const tags = {
     'og:type': 'website', 'og:site_name': business.name, 'og:locale': 'en_IN',
     'og:title': title, 'og:description': description, 'og:url': url, 'og:image': image,

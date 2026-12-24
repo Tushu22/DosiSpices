@@ -1,30 +1,7 @@
-import { escape, productFile } from './site.mjs'
+import { escape } from './site.mjs'
 
 export const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>'
 export const diagonal = arrow.replace('aria-hidden', 'class="diagonal" aria-hidden')
-
-const scenes = [
-  { id: 'lal-mirch-powder', image: 'mirch' },
-  { id: 'haldi-powder', image: 'haldi' },
-  { id: 'garam-masala', image: 'masala' }
-]
-export const scenePhotos = scenes.map((s, i) =>
-  `<picture>
-          <source type="image/webp" srcset="assets/editorial/${s.image}-2560.webp" width="2560" height="992">
-          <img src="assets/editorial/${s.image}.jpg" ${i ? 'fetchpriority="low"' : 'class="current" fetchpriority="high"'}
-            width="1881" height="836" alt="">
-        </picture>`
-).join('\n        ')
-
-export function spotlight(products) {
-  const number = n => String(n).padStart(2, '0')
-  return scenes.map(({ id }, i) => {
-    const product = products.find(p => p.id === id)
-    if (!product) throw Error('Missing spotlight product ' + id)
-    return `<a href="${productFile(id)}" ${i ? 'hidden' : ''}>
-      <span>${number(i + 1)} / ${number(scenes.length)}</span>${escape(product.name)} ${diagonal}</a>`
-  }).join('\n')
-}
 
 export function dishPhoto(recipe) {
   if (!Number.isInteger(recipe.tile)) {
@@ -43,6 +20,8 @@ export function menu(recipes) {
 }
 
 const tiles = [1, 0, 2, 3, 4, 5, 6, 7]
-const group = tiles.map(tile => `<i style="--x:${tile % 4};--y:${Math.floor(tile / 4)}"></i>`).join('')
-export const spiceReel = `<div class="spice-reel__group">${group}</div>`.repeat(3)
+const names = ['Haldi', 'Lal Mirch', 'Dhaniya', 'Green Chilli', 'Garam Masala', 'Poha Masala', 'Chicken Masala', 'Meat Masala']
+const repeatGroup = items => `<div class="spice-reel__group">${items.join('')}</div>`.repeat(3)
+export const spiceReel = repeatGroup(tiles.map(tile => `<i style="--x:${tile % 4};--y:${Math.floor(tile / 4)}"></i>`))
+export const spiceNames = repeatGroup(names.map(name => `<span>${escape(name)}</span>`))
 

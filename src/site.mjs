@@ -5,7 +5,7 @@ export const business = {
   name: 'Dosi Spices',
   url: origin + '/',
   logo: origin + '/assets/logo-red.png',
-  image: origin + '/assets/editorial/mirch.jpg',
+  image: origin + '/assets/editorial/wooden-spice-scoops.jpg',
   telephone: '+918827051510',
   email: 'dosipalash@gmail.com',
   address: {

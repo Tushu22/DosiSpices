@@ -3,36 +3,53 @@
 
 <main id="main">
   <section class="hero on-dark" aria-labelledby="hero-title">
-    <div class="hero-stage">
-      <div class="scene" aria-hidden="true">
-        {{scenePhotos}}
-      </div>
-      <div class="container intro">
+    <div class="container hero-stage">
+      <div class="intro">
         <span class="eyebrow">Mandsaur, Madhya Pradesh</span>
-        <h1 id="hero-title">Pure spices.<br><em>Real flavour.</em></h1>
-        <p>From the mandis of Malwa to your kitchen. Freshly ground spices and signature masalas for everyday Indian cooking.</p>
+        <h1 id="hero-title">The spices<br><em>of Malwa.</em></h1>
+        <p>We grind our spices in small batches, from the Hing Jeerevan on your morning poha to the garam masala in a pot of chole.</p>
         <div class="actions">
           <a href="products.html" class="btn btn--gold">Explore spices {{arrow}}</a>
           <a href="about.html" class="text-link">Our story {{diagonal}}</a>
         </div>
       </div>
-      <div class="spotlight" role="group" aria-label="Featured spices">
-        <button type="button" aria-label="Previous spice" data-step="-1">{{arrow}}</button>
-        <div aria-live="polite" aria-atomic="true">
-          {{spotlight}}
-        </div>
-        <button type="button" aria-label="Next spice" data-step="1">{{arrow}}</button>
+      <div class="hero-photo">
+        <img src="assets/editorial/wooden-spice-scoops.jpg" width="1199" height="848" fetchpriority="high"
+             alt="Eight wooden scoops of whole and ground spices with dried red chillies on a dark surface">
+        <svg class="spice-seal" viewBox="0 0 140 140" aria-hidden="true" fill="none" stroke="currentColor">
+          <defs>
+            <path id="seal-top" d="M19 70a51 51 0 0 1 102 0"/>
+            <path id="seal-base" d="M9 70a61 61 0 0 0 122 0"/>
+          </defs>
+          <circle cx="70" cy="70" r="67"/>
+          <circle cx="70" cy="70" r="44" stroke-opacity=".45"/>
+          <g fill="currentColor" stroke="none" text-anchor="middle">
+            <text><textPath href="#seal-top" startOffset="50%">DOSI SPICES</textPath></text>
+            <text><textPath href="#seal-base" startOffset="50%">MANDSAUR</textPath></text>
+            <path d="m14 64 2 4 4 2-4 2-2 4-2-4-4-2 4-2zM126 64l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/>
+          </g>
+          <g stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M38 94c14-5 26-17 31-33 3-10 12-13 20-7 10 8 4 20-5 28-13 11-30 15-46 12Z"/>
+            <path d="M71 57q7-2 8 7l6-3 2 6 7-3m-8-12q2-10 13-12l1 4q-9 2-10 11M55 90q18-6 24-17"/>
+            <path d="M79 48Q63 30 43 48q12 19 31 5M51 48q14-4 26 2"/>
+          </g>
+        </svg>
       </div>
     </div>
-    <div class="spice-reel" aria-hidden="true">
-      <div class="spice-reel__track">{{spiceReel}}</div>
+    <div class="reel-controls">
+      <div class="spice-reel" aria-hidden="true">
+        <div class="spice-reel__track">{{spiceReel}}</div>
+      </div>
+      <button class="motion" aria-label="Pause spice banners" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+      </button>
     </div>
-    <button class="motion" aria-label="Pause animation" hidden>
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-    </button>
+    <div class="spice-names" aria-hidden="true">
+      <div class="spice-reel__track">{{spiceNames}}</div>
+    </div>
   </section>
 
-  <section class="container shelf" aria-labelledby="featured-title">
+  <section class="container shelf" id="collection" aria-labelledby="featured-title">
     <div class="section-head">
       <div><span class="eyebrow">The Dosi collection</span>
       <h2 id="featured-title">Kitchen <em>favourites</em></h2></div>
@@ -41,13 +58,15 @@
     <div class="grid">{{featured}}</div>
   </section>
 
-  <section class="origin on-dark" id="journey">
-    <img src="assets/editorial/hands.jpg" alt="Whole coriander seeds falling from cupped hands into a sack" loading="lazy" width="1122" height="1402">
-    <div>
+  <section class="container origin" id="journey" aria-labelledby="origin-title">
+    <div class="origin-heading">
       <span class="eyebrow">Our roots</span>
-      <h2>Ground in <em>Malwa.</em></h2>
-      <p>In Mandsaur, a handful of coriander seeds can tell you a lot. Rub a few between your fingers and you’ll catch the citrus note that carries through to a pot of chole.</p>
-      <p>We start with whole spices from local mandis and grind them in small batches to keep that aroma in the pack.</p>
+      <h2 id="origin-title">Ground in <em>Malwa.</em></h2>
+    </div>
+    <img src="assets/editorial/mandi-spices.jpg" alt="A brass scoop of coriander seeds beside dried red chillies, cumin and turmeric" loading="lazy" width="1536" height="1024">
+    <div class="origin-copy">
+      <p>Rub a few coriander seeds between your fingers and you’ll catch the citrus scent that comes through in a pot of chole.</p>
+      <p>Here in Mandsaur, we choose whole spices from local mandis and grind them in small batches to keep that aroma in the pack.</p>
       <a class="text-link" href="about.html">How we make our spices {{arrow}}</a>
     </div>
   </section>

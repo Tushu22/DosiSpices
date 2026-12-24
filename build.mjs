@@ -7,7 +7,7 @@ import { categories, escape, productFile, route } from './src/site.mjs'
 import { metadata, crawlFiles } from './src/seo.mjs'
 import { analytics } from './src/analytics.mjs'
 
-import { arrow, diagonal, dishPhoto, scenePhotos, spotlight, menu, spiceReel } from './src/home-cards.mjs'
+import { arrow, diagonal, dishPhoto, menu, spiceReel, spiceNames } from './src/home-cards.mjs'
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r', '')
 const version = path => createHash('sha256').update(read(path)).digest('hex').slice(0, 10)
@@ -65,7 +65,8 @@ function card(product, featured) {
 }
 
 const parts = {
-  arrow, diagonal, spiceReel, scenePhotos, spotlight: spotlight(products), menu: menu(recipes),
+  whatsappUrl: 'https://wa.me/918827051510?text=Hi%20Dosi%20Spices%2C%20I%27d%20like%20to%20enquire%20about%20your%20spices.',
+  arrow, diagonal, spiceReel, spiceNames, menu: menu(recipes),
   trade: render(read('src/trade.html'), { diagonal }),
   recipes: recipeHtml,
   js: version('js/main.js'), css: version('css/styles.css'),
@@ -89,7 +90,8 @@ function addPage(file, main, title, description, product) {
   const active = layout.replace(/<nav class="(?:main-nav|mobile-nav)"[\s\S]*?<\/nav>/g,
     nav => nav.replace(`href="${current}"`, `href="${current}" class="is-active" aria-current="${product ? 'true' : 'page'}"`))
   const mail = file === 'contact.html' ? '<script async src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>' : ''
-  const shell = product ? active.replace('class="site-header"', 'class="site-header is-solid"') : active
+  const shell = product || file === 'contact.html'
+    ? active.replace('class="site-header"', 'class="site-header is-solid"') : active
   const html = render(shell, {
     ...parts, main, meta: metadata(file, title, description, products, product),
     scripts: mail + (file === '404.html' ? '' : tracking)

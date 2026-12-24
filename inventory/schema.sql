@@ -57,6 +57,41 @@ CREATE TABLE IF NOT EXISTS inventory_revision (
 );
 INSERT INTO inventory_revision(singleton) VALUES(true) ON CONFLICT DO NOTHING;
 
+-- Append-only corrections to the original movements. All money is in paise.
+CREATE TABLE IF NOT EXISTS sheet_edits (
+  revision bigint NOT NULL,
+  variant integer NOT NULL REFERENCES variants,
+  author integer NOT NULL REFERENCES staff,
+  business_day date NOT NULL,
+  recorded timestamptz NOT NULL DEFAULT clock_timestamp(),
+  opening integer NOT NULL, added integer NOT NULL, sold integer NOT NULL,
+  returned integer NOT NULL, adjusted integer NOT NULL,
+  delta integer GENERATED ALWAYS AS (opening+added-sold+returned+adjusted) STORED,
+  price integer CHECK (price>=0),
+  previous_price integer,
+  PRIMARY KEY(revision,variant)
+);
+CREATE INDEX IF NOT EXISTS sheet_day ON sheet_edits(business_day,variant);
+ALTER TABLE sheet_edits ADD COLUMN IF NOT EXISTS correction_reason text;
+ALTER TABLE sheet_edits ADD COLUMN IF NOT EXISTS day_only boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS client_lines (
+  revision bigint NOT NULL,
+  variant integer NOT NULL,
+  client text NOT NULL,
+  kind text NOT NULL CHECK (kind IN ('sale','return','assign_sale','assign_return','correct_sale','correct_return')),
+  qty integer NOT NULL CHECK (qty>0),
+  note text NOT NULL DEFAULT '',
+  PRIMARY KEY(revision,variant),
+  FOREIGN KEY(revision,variant) REFERENCES sheet_edits(revision,variant)
+);
+DO $$ BEGIN
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname='dosi_inventory_app') THEN
+    GRANT SELECT, INSERT ON sheet_edits TO dosi_inventory_app;
+    GRANT SELECT, INSERT ON client_lines TO dosi_inventory_app;
+    GRANT UPDATE(name,username,password_hash,role,active) ON staff TO dosi_inventory_app;
+  END IF;
+END $$;
+
 -- Reconstruct any day's balance from immutable entries, including quiet days.
 CREATE OR REPLACE VIEW ledger AS
 SELECT l.variant, l.qty, m.*,
