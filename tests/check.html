@@ -22,6 +22,25 @@ async function run() {
         const next = doc.querySelector('[data-step="1"]')
         const back = doc.querySelector('[data-step="-1"]')
         const active = () => doc.querySelector('.spotlight a:not([hidden])').href
+        if (width <= 680) {
+          const scene = doc.querySelector('.scene')
+          check(scene.getBoundingClientRect().top > doc.querySelector('.actions').getBoundingClientRect().bottom, 'Space above hero photo')
+          for (const row of doc.querySelectorAll('.shelf .grid')) {
+            check(row.scrollWidth > row.clientWidth && frame.contentWindow.getComputedStyle(row).scrollSnapType.includes('x'), 'Swipeable featured row')
+          }
+          function touch(type, clientX, clientY) {
+            const point = { clientX, clientY }
+            scene.dispatchEvent(Object.assign(new Event(type, { bubbles:true }), { touches:[point], changedTouches:[point] }))
+          }
+          touch('touchstart', 160, 50)
+          touch('touchmove', 155, 95)
+          touch('touchend', 70, 99)
+          check(active().endsWith('/lal-mirch-powder/'), 'Scrolling keeps current spice')
+          touch('touchstart', 160, 50)
+          touch('touchend', 120, 53)
+          check(active().endsWith('/haldi-powder/'), 'Short horizontal swipe advances one spice')
+          back.click()
+        }
         for (const id of ['haldi-powder', 'garam-masala', 'lal-mirch-powder']) {
           next.click()
           check(active().endsWith('/products/' + id + '/'), 'Featured link ' + id)

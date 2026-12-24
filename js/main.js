@@ -65,15 +65,24 @@
       button.addEventListener('click', () => change(Number(button.dataset.step)));
     });
     const stage = hero.querySelector('.hero-stage');
+    const phone = window.matchMedia('(max-width: 800px)');
     let touch;
     stage.addEventListener('touchstart', e => {
-      touch = e.touches.length === 1 ? e.touches[0] : null;
+      touch = e.touches.length === 1 && !e.target.closest('a, button') ? e.touches[0] : null;
+    }, { passive: true });
+    stage.addEventListener('touchcancel', () => { touch = null; }, { passive: true });
+    stage.addEventListener('touchmove', e => {
+      if (!touch) return;
+      const finger = e.touches[0];
+      const dy = Math.abs(finger.clientY - touch.clientY);
+      if (dy > 12 && dy > Math.abs(finger.clientX - touch.clientX)) touch = null;
     }, { passive: true });
     stage.addEventListener('touchend', e => {
       if (!touch) return;
       const dx = e.changedTouches[0].clientX - touch.clientX;
       const dy = e.changedTouches[0].clientY - touch.clientY;
-      if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.5)) change(dx < 0 ? 1 : -1);
+      const threshold = phone.matches ? 32 : 55;
+      if (Math.abs(dx) > Math.max(threshold, Math.abs(dy) * 1.5)) change(dx < 0 ? 1 : -1);
       touch = null;
     }, { passive: true });
 

@@ -495,7 +495,9 @@ html:not(.js) :is(.motion,.spotlight button,.catalog-tools,.dish-filter,.nav-tog
   .nav-toggle[aria-expanded=true] .nav-toggle__bars { border:0; height:24px; background:linear-gradient(45deg,transparent 47%,currentColor 48% 52%,transparent 53%),linear-gradient(-45deg,transparent 47%,currentColor 48% 52%,transparent 53%) }
   .nav-open { overflow:hidden }
   .mobile-nav.is-open,html:not(.js) .mobile-nav { display:flex; padding:calc(var(--header-h) + 2rem) var(--gutter) 2rem; flex-direction:column; color:var(--cream); background:var(--night); gap:1rem; font:400 2rem var(--font-display) }
-  .mobile-nav.is-open { position:fixed; inset:0; z-index:95; overflow:auto }
+  .mobile-nav.is-open { position:fixed; inset:0; z-index:95; overflow:auto; gap:0; padding-top:calc(var(--header-h) + 1rem) }
+  .mobile-nav.is-open a:not(.header-cta) { padding-block:1.05rem; border-bottom:1px solid var(--line-dark); display:flex; align-items:center; justify-content:space-between }
+  .mobile-nav.is-open a::after { content:""; width:.5rem; height:.5rem; border:solid var(--turmeric); border-width:1.5px 1.5px 0 0; rotate:45deg; margin-right:.4rem }
   .grid { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:2.8rem }
   .menu-preview,.shelf .grid:has(.product-card) { grid-template-columns:repeat(3,minmax(0,1fr)) }
   .shelf .product-copy p,.shelf .card-base>span { display:none }
@@ -505,60 +507,116 @@ html:not(.js) :is(.motion,.spotlight button,.catalog-tools,.dish-filter,.nav-tog
   .detail-links .btn { padding-inline:1rem }
 }
 @media (max-width:800px) {
-  .hero-stage { flex-direction:column; align-items:stretch; padding:calc(var(--header-h) + 2.2rem) 0 0; min-height:auto }
-  .scene { inset:auto; position:relative; order:2; aspect-ratio:1.55; margin-top:-.5rem; width:100%; max-height:430px }
-  .scene img { object-position:98% center }
+  :root { --space:clamp(2.25rem,9vw,3rem) }
+  .hero-stage { flex-direction:column; align-items:stretch; padding:calc(var(--header-h) + clamp(1.25rem,3.2svh,2rem)) 0 0; min-height:auto }
+  .scene { inset:auto; position:relative; order:2; aspect-ratio:1.55; margin:.8rem auto 0; width:min(100%,650px) }
+  .scene img { object-position:98% center; transition:opacity .36s ease }
   .scene::before { display:none }
-  .scene::after { background:linear-gradient(#100603,transparent 24%,transparent 70%,#100603) }
+  .scene::after { background:linear-gradient(#100603,transparent 18%,transparent 77%,#100603) }
   .intro { text-align:center; margin:0 auto }
-  .intro h1 { font-size:clamp(3.2rem,11vw,5rem) }
-  .intro .eyebrow { justify-content:center; margin-bottom:1rem; font-size:.66rem; letter-spacing:.14em }
+  .intro h1 { font-size:clamp(2.7rem,14vw,4.65rem); line-height:1.02 }
+  .intro .eyebrow { justify-content:center; margin-bottom:.8rem; font-size:.66rem; letter-spacing:.14em }
   .intro .eyebrow::after { content:""; width:28px; height:1px; background:currentColor }
   .intro .eyebrow::before { width:28px }
-  .intro p { width:min(94%,445px); margin:1.15rem auto 1.5rem; font-size:.96rem }
+  .intro p { width:min(100%,420px); margin:.9rem auto 1.15rem; font-size:.95rem; line-height:1.55; text-wrap:balance }
   .actions { justify-content:center; gap:1.3rem }
   .actions .btn { gap:.7rem; padding-inline:1.3rem; min-height:49px }
-  .spotlight { position:relative; order:3; inset:auto; align-self:center; margin-top:-1.25rem; gap:14px }
-  .spotlight a { font-size:.8rem }
+  .spotlight { position:relative; order:3; inset:auto; align-self:center; margin-top:-.45rem; gap:.4rem; width:min(90%,355px); justify-content:space-between }
+  .spotlight a { font-size:.84rem; min-height:44px }
   .spotlight button { flex:none }
-  .hero { --reel-size:clamp(62px,14vw,92px); --reel-space:1.45rem }
-  .motion { right:.5rem }
-  .origin,.story,.process .container { grid-template-columns:1fr; gap:2rem }
-  .origin img,.story img { height:clamp(300px,92vw,500px) }
-  .origin>div { padding:1rem var(--gutter) 3.5rem }
+  .hero { --reel-size:clamp(54px,14vw,82px); --reel-space:1.1rem }
+  .motion { right:.5rem; width:44px; height:44px; margin-bottom:-3px }
+  .origin,.story,.process .container { grid-template-columns:1fr; gap:1.5rem }
+  .origin img,.story img { height:clamp(225px,70vw,390px); object-position:center 45% }
+  .origin>div { padding:0 var(--gutter) var(--space) }
+  .origin p,.story p,.trade p { margin-top:.8rem; font-size:.96rem; line-height:1.6 }
+  .origin .text-link,.story .text-link { margin-top:1rem }
+  .steps summary { padding:1rem 0 }
   .story img { border-radius:var(--radius) }
   .page-hero { background-position:58% center; box-shadow:inset 0 0 0 100vw #11070465 }
   .page-hero p,.page-hero h1 { max-width:85% }
   .trade .container,.section-head { align-items:start; flex-direction:column }
-  .trade .container { gap:1.65rem }
+  .trade { padding-block:var(--space) }
+  .trade .container { gap:1.25rem }
   .trade-mark { width:470px; right:-260px; opacity:.14 }
-  .section-head { gap:.8rem }
-  .footer-grid { padding-block:3.5rem }
+  .section-head { gap:.35rem; margin-bottom:1.2rem }
+  .eyebrow { margin-bottom:.7rem }
+  .text-link { min-height:44px }
+  .footer-grid { padding-block:2.3rem }
+  .footer-grid h4,.footer-grid li { margin-bottom:.45rem }
+  .footer-grid nav a { display:flex; align-items:center; min-height:38px }
+  .footer-about { margin-top:.6rem }
+  .catalog-tools { padding-block:1.35rem 1rem; gap:.7rem }
+  .results { min-height:1.5rem }
+  .dish-filter { margin-bottom:1.3rem }
+  .shelf:has(.dish-filter) { padding-top:1.5rem }
+  .spices { gap:.5rem }
+  .pill { min-height:42px }
+  .detail-grid { gap:1.15rem; padding-block:1.25rem var(--space) }
+  .detail-photo img { max-height:min(38svh,380px) }
+  .detail-nav { font-size:.82rem; margin-bottom:1rem }
+  .detail-copy h1 { margin:.55rem 0 .8rem; text-wrap:balance }
+  .detail-copy p,.detail-copy .detail-tip { font-size:.97rem; line-height:1.55 }
+  .detail-links,.pairings { margin-top:1.3rem; gap:.65rem }
+  .detail-links .btn--ghost { color:var(--chili-deep) }
+  .contact-grid { gap:2rem }
+  #contact-title,.form-card h2 { margin-bottom:.7rem }
+  #contact-title+p { margin-bottom:1.2rem }
+  .form-grid { gap:1rem }
+  .to-top { bottom:calc(.75rem + env(safe-area-inset-bottom)); right:.65rem }
+  .btn:active,.spotlight button:active,.pill:active,.pack:active { scale:.97 }
+  .pack:hover { translate:none }
+  .spotlight button:hover:not(:active) { background:#1b090760; color:white }
 }
 @media (max-width:680px) {
   :root { --gutter:5.6vw; --header-h:68px }
   .brand { width:118px }
   .site-header .header-cta { margin-right:.6rem; padding:.55rem .85rem; font-size:.76rem; gap:.4rem; min-height:39px }
-  .grid,.menu-preview,.shelf .grid:has(.product-card) { grid-template-columns:1fr }
-  .shelf .card-base>span { display:inline }
-  .card-base { font-size:.8rem }
-  .card-base .text-link { font-size:.8rem }
+  h2 { font-size:clamp(2rem,8.8vw,2.6rem) }
+  .grid { grid-template-columns:1fr; row-gap:1.75rem }
+  /* A partial next card cues swiping. Native snapping also follows keyboard focus. */
+  .menu-preview,.shelf .grid:has(.product-card) {
+    grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:min(72vw,286px);
+    margin-inline:calc(-1 * var(--gutter)); padding:.3rem var(--gutter) .65rem;
+    overflow-x:auto; gap:1rem; scroll-snap-type:x mandatory; scroll-padding-inline:var(--gutter);
+    scrollbar-width:thin; scrollbar-color:var(--turmeric) var(--paper);
+  }
+  .shelf .grid:has(.product-card) > article,.menu-preview > a { scroll-snap-align:start }
+  .shelf .product-copy { padding-top:.95rem }
+  .shelf .product-copy h3,.menu-preview h3 { font-size:1.32rem; margin:.35rem 0 }
+  .shelf .card-base { margin-top:0 }
+  .menu-preview .dish-photo { margin-bottom:.75rem }
+  .caption,.recipe-meta { font-size:.67rem; letter-spacing:.09em }
+  .card-base,.card-base .text-link { font-size:.83rem }
+  .grid--3 { gap:0 }
+  .grid--3 .product-card { display:grid; grid-template-columns:37% 1fr; align-items:center; gap:4%; padding-block:1.15rem; border-top:1px solid var(--line-light) }
+  .grid--3 .product-copy { padding:0; min-width:0 }
+  .grid--3 h3 { font-size:clamp(1.22rem,5.3vw,1.5rem); margin:.35rem 0 }
+  .grid--3 .product-copy p { font-size:.84rem; line-height:1.5; margin-bottom:.5rem }
+  .grid--3 .card-base { padding:0; border:0; flex-direction:column; align-items:start; gap:0 }
+  .grid--3 .card-base span { font-size:.76rem; font-weight:600 }
+  .recipe-card .dish-photo { aspect-ratio:1.35; margin-bottom:.95rem }
+  .recipe-card .dish-photo span { height:auto; aspect-ratio:1; top:50%; translate:0 -50% }
+  .recipe-card h3 { margin:.4rem 0 .6rem }
+  .recipe-card p { margin-bottom:.9rem; line-height:1.55 }
+  .dish-filter { gap:.35rem; display:grid; grid-template-columns:auto auto auto }
   .pill { padding:.45rem .65rem }
   .filter-bar { width:100%; display:grid; grid-template-columns:1fr 1fr }
-  .filter-btn,.dish-filter button { font-size:.8rem; padding:.65rem .72rem }
+  .filter-btn,.dish-filter button { font-size:.8rem; padding:.5rem .3rem; min-height:44px; line-height:1.3 }
   #product-search { width:100% }
-  .page-hero { padding-block:calc(var(--header-h) + 3rem) 3.2rem }
+  .page-hero { padding-block:calc(var(--header-h) + 1.65rem) 1.85rem }
+  .page-hero h1 { font-size:clamp(2.2rem,10vw,3.1rem) }
+  .breadcrumb { margin-bottom:.8rem }
   .page-hero h1,.page-hero p { max-width:100% }
-  .page-hero p { font-size:.96rem }
+  .page-hero p { font-size:.96rem; margin-top:.75rem; line-height:1.55 }
   .contact-grid { grid-template-columns:minmax(0,1fr) }
   .form-grid--2 { grid-template-columns:1fr }
   .info-card { padding:1rem; gap:.7rem }
   .info-card a { overflow-wrap:anywhere }
   .info-card__icon { width:30px; height:30px; background:none }
-  .footer-grid { gap:2.5rem 1.2rem; grid-template-columns:auto 1fr }
+  .footer-grid { gap:1.55rem 1rem; grid-template-columns:auto 1fr }
   .footer-grid>div { grid-column:1/-1 }
   .footer-bottom { gap:.5rem; padding-bottom:5rem }
-  .to-top { bottom:10px; right:10px }
 }
 @media (max-width:380px) {
   .site-header .header-cta svg,.spotlight span { display:none }
@@ -569,6 +627,14 @@ html:not(.js) :is(.motion,.spotlight button,.catalog-tools,.dish-filter,.nav-tog
   .intro .eyebrow { font-size:.6rem }
   .intro h1 { font-size:13vw }
   .intro p { font-size:.88rem }
+}
+@media (max-width:800px) and (prefers-reduced-motion:no-preference) {
+  .mobile-nav.is-open a,.hero:not(.paused) .spotlight a,.steps details[open] p,
+  .grid--3 .product-card,.recipe-card { animation:mobile-enter .25s ease-out }
+  .hero:not(.paused) .scene img.current { animation:photo-settle .48s ease-out }
+  .btn,.spotlight button,.pack,.pill { transition:scale .14s, background-color .2s }
+  @keyframes mobile-enter { from { opacity:0; translate:0 7px } }
+  @keyframes photo-settle { from { scale:1.035 } }
 }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none!important; transition:none!important }
