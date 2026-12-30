@@ -3,36 +3,187 @@
     "id": "haldi-powder",
     "category": "ground",
     "name": "Haldi Powder",
-    "description": "100% natural turmeric made from the finest selected whole haldi — deep golden colour and earthy aroma for everyday cooking.",
-    "detail": "₹10 sachets · bulk packs",
+    "description": "Earthy turmeric for golden poha, everyday dal and vegetable curries.",
+    "detail": "₹10 sachets · Pouches · 10 kg",
     "alt": "Dosi Spices Haldi Powder pack with a bowl of golden turmeric powder and fresh turmeric roots",
     "width": 960,
     "height": 1280,
-    "featured": true,
-    "tip": "For an even golden colour in poha, stir the haldi into the tempering just before adding the softened rice flakes."
+    "featured": 4,
+    "tip": "For an even golden colour in poha, stir the haldi into the tempering just before adding the softened rice flakes.",
+    "label": "Kitchen pack",
+    "photos": [
+      {
+        "id": "haldi-bulk",
+        "label": "10 kg bag",
+        "width": 1182,
+        "height": 1331,
+        "alt": "Orange Dosi Spices 10 kg Turmeric Powder bag with a carry handle",
+        "style": "bag"
+      },
+      {
+        "id": "haldi-pouch",
+        "label": "Pouch",
+        "width": 1200,
+        "height": 1600,
+        "alt": "White and gold Dosi Spices Haldi Powder pouch",
+        "style": "pouch"
+      }
+    ]
   },
   {
     "id": "lal-mirch-powder",
     "category": "ground",
     "name": "Lal Mirch Powder",
-    "description": "Pure. Hot. Flavorful. Finely ground red chilli with vibrant natural colour, rich aroma and perfect heat — no added colours.",
-    "detail": "100% natural",
+    "description": "Ground red chilli for a deep red tadka and a kick of heat in marinades.",
+    "detail": "Pouches · 10 kg",
     "alt": "Dosi Spices Lal Mirch Powder pack beside a brass bowl of vibrant red chilli powder and dried red chillies",
     "width": 1152,
     "height": 1280,
-    "featured": true,
-    "tip": "For paneer tikka, mix the chilli powder into the curd first so the marinade coats each cube evenly."
+    "featured": 5,
+    "tip": "For paneer tikka, mix the chilli powder into the curd first so the marinade coats each cube evenly.",
+    "label": "Pouch",
+    "photos": [
+      {
+        "id": "chilli-bulk",
+        "label": "10 kg bag",
+        "width": 1182,
+        "height": 1331,
+        "alt": "Red Dosi Spices 10 kg Chilli Powder bag with a carry handle",
+        "style": "bag"
+      }
+    ]
   },
   {
     "id": "dhaniya-powder",
     "category": "ground",
     "name": "Dhaniya Powder",
-    "description": "Sweet, citrusy coriander ground from carefully selected seeds — the aromatic base of every good gravy and sabzi.",
-    "detail": "₹10 sachets · bulk packs",
+    "featured": 6,
+    "description": "Ground coriander adds a light citrus note to chole, sabzi and slow-cooked gravies.",
+    "detail": "₹10 sachets · Pouches · 10 kg",
     "alt": "Dosi Spices Dhaniya Powder pack with coriander seeds, fresh coriander and a bowl of ground dhaniya",
     "width": 1050,
     "height": 1400,
-    "tip": "For chole, stir the coriander into the onion and tomato base with a splash of water before adding the chickpeas."
+    "tip": "For chole, stir the coriander into the onion and tomato base with a splash of water before adding the chickpeas.",
+    "label": "Kitchen pack",
+    "photos": [
+      {
+        "id": "dhaniya-bulk",
+        "label": "10 kg bag",
+        "width": 1182,
+        "height": 1331,
+        "alt": "Green Dosi Spices 10 kg Coriander Powder bag with a carry handle",
+        "style": "bag"
+      },
+      {
+        "id": "dhaniya-pouch",
+        "label": "Pouch",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Green and white Dosi Spices Dhaniya Powder pouch",
+        "style": "pouch"
+      }
+    ]
+  },
+  {
+    "id": "chicken-masala",
+    "category": "blends",
+    "name": "Chicken Masala",
+    "featured": 1,
+    "description": "A bold blend for dhaba-style chicken curry with a thick onion and tomato gravy.",
+    "detail": "Box · ₹10 sachets",
+    "alt": "Dosi Spices Chicken Masala ₹10 sachet strips",
+    "width": 953,
+    "height": 1280,
+    "tip": "For a dhaba-style gravy, mix the masala with a little water and cook it into the onion and tomato base.",
+    "label": "Sachets",
+    "photos": [
+      {
+        "id": "chicken-box",
+        "label": "Box",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Red and yellow Dosi Spices Chicken Masala carton with chicken curry",
+        "style": "box"
+      }
+    ]
+  },
+  {
+    "id": "garam-masala",
+    "category": "blends",
+    "name": "Garam Masala",
+    "featured": 2,
+    "description": "A fragrant finishing blend for dal, chole and biryani. Stir it in just before serving.",
+    "detail": "Box · Pouches · ₹10 sachets",
+    "alt": "Dosi Spices Garam Masala pouch surrounded by bay leaf, cinnamon, black pepper and star anise",
+    "width": 1050,
+    "height": 1400,
+    "tip": "For a fragrant finish, stir a pinch into dal after turning off the heat. Cover briefly before serving.",
+    "label": "Pouch",
+    "photos": [
+      {
+        "id": "garam-box",
+        "label": "Box",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Dosi Spices Garam Masala carton with a yellow band and whole spices",
+        "style": "box"
+      },
+      {
+        "id": "garam-bowl",
+        "label": "Spice blend",
+        "width": 1229,
+        "height": 1280,
+        "alt": "Dosi Spices Garam Masala in a wooden bowl with cinnamon and bay leaves"
+      }
+    ]
+  },
+  {
+    "id": "mutton-masala",
+    "category": "blends",
+    "name": "Meat / Mutton Masala",
+    "shortName": "Mutton Masala",
+    "featured": 3,
+    "description": "A warming Punjabi blend for slow-cooked mutton curry and layered meat biryani.",
+    "detail": "Box · ₹10 sachets",
+    "alt": "Dosi Spices Meat and Mutton Masala ₹10 sachet strips",
+    "width": 720,
+    "height": 1280,
+    "tip": "For biryani, work the masala into the curd marinade before layering the cooked meat with basmati rice.",
+    "label": "Sachets",
+    "photos": [
+      {
+        "id": "mutton-box",
+        "label": "Box",
+        "width": 1600,
+        "height": 1200,
+        "alt": "Red and white Dosi Spices Punjabi Meat / Mutton Masala carton",
+        "style": "box"
+      }
+    ]
+  },
+  {
+    "id": "teja-gold",
+    "category": "ground",
+    "name": "Teja Gold Lal Mirch",
+    "badge": "Teja Gold",
+    "description": "A fiery red chilli powder for garlic chutney, spicy gravies and a punchy tadka.",
+    "detail": "100 g · 200 g · 500 g",
+    "alt": "Dosi Spices Teja Gold red chilli powder pouch with a black band",
+    "width": 1179,
+    "height": 1600,
+    "label": "Black band",
+    "style": "pouch",
+    "photos": [
+      {
+        "id": "teja-gold-white",
+        "label": "White band",
+        "width": 1179,
+        "height": 1600,
+        "alt": "Dosi Spices Teja Gold red chilli powder pouch with a white band",
+        "style": "pouch"
+      }
+    ],
+    "tip": "For a bright red tadka, take the pan off the heat before stirring the chilli powder into the hot ghee. Pour it over the dal straight away."
   },
   {
     "id": "green-chilli-powder",
@@ -55,41 +206,7 @@
     "alt": "Dosi Spices Super Deluxe Hing Jeerevan Poha Masala — golden masala heap in a cloth sack beside a plate of poha",
     "width": 1050,
     "height": 1400,
-    "featured": true,
     "tip": "Sprinkle over warm poha just before serving, then finish with sev, chopped onion and a squeeze of lemon."
-  },
-  {
-    "id": "garam-masala",
-    "category": "blends",
-    "name": "Garam Masala",
-    "description": "Whole spices roasted and freshly ground — rich aroma that brings authentic taste to every gravy, dal and biryani.",
-    "detail": "₹10 sachets · pouches",
-    "alt": "Dosi Spices Garam Masala pouch surrounded by bay leaf, cinnamon, black pepper and star anise",
-    "width": 1050,
-    "height": 1400,
-    "tip": "For a fragrant finish, stir a pinch into dal after turning off the heat. Cover briefly before serving."
-  },
-  {
-    "id": "chicken-masala",
-    "category": "blends",
-    "name": "Chicken Masala",
-    "description": "A robust, dhaba-style blend for curries and gravies — थाली में सजा, स्वाद का मजा… Available in pocket-friendly sachets.",
-    "detail": "₹10 sachets",
-    "alt": "Dosi Spices Chicken Masala ₹10 sachet strips",
-    "width": 953,
-    "height": 1280,
-    "tip": "For a dhaba-style gravy, mix the masala with a little water and cook it into the onion and tomato base."
-  },
-  {
-    "id": "mutton-masala",
-    "category": "blends",
-    "name": "Meat / Mutton Masala",
-    "description": "Deep, warming spices balanced for rich meat curries — restaurant-style flavour from a single sachet.",
-    "detail": "₹10 sachets",
-    "alt": "Dosi Spices Meat and Mutton Masala ₹10 sachet strips",
-    "width": 720,
-    "height": 1280,
-    "tip": "For biryani, work the masala into the curd marinade before layering the cooked meat with basmati rice."
   },
   {
     "id": "haldi-sachets",

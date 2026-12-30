@@ -90,8 +90,10 @@
         button.setAttribute("aria-pressed", String(selected));
       });
       cards.forEach(card => {
-        const text = (card.dataset.dishes + " " + card.textContent + " " + card.querySelector("img").alt).toLowerCase();
-        const show = (category === "all" || category === card.dataset.category)
+        const text = (card.dataset.dishes + " " + card.textContent + " " + card.querySelector("img:last-child").alt
+          + (card.hasAttribute("data-bulk") ? " bulk 10kg bag" : "")).toLowerCase();
+        const show = (category === "all" || category === card.dataset.category
+          || (category === "bulk" && card.hasAttribute("data-bulk")))
           && query.split(/\s+/).every(word => text.includes(word));
         card.hidden = !show;
         if (show) matches++;
