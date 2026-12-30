@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Dosi Inventory</string>
+    <string name="opening">Opening Dosi Inventory…</string>
+    <string name="unavailable">Could not open inventory. Check your internet connection and try again.</string>
+    <string name="retry">Try again</string>
+    <string name="failed_export">Unable to save the CSV file.</string>
+    <string name="saved">CSV saved</string>
+    <color name="brand">#AE261E</color>
+    <style name="InventoryTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/brand</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#FAF9F6</item>
+        <item name="android:statusBarColor">#FAF9F6</item>
+        <item name="android:navigationBarColor">#FAF9F6</item>
+    </style>
+</resources>

@@ -19,6 +19,9 @@ try {
   git('read-tree',base)
   git('add','--','.gitignore','inventory/hosted.py','inventory/server.py',
     'inventory/requirements.txt','inventory/schema.sql','inventory/web/index.html',
+    'inventory/web/inventory.webmanifest','inventory/web/icons/dosi-180.png',
+    'inventory/web/handheld.css','inventory/web/handheld.js',
+    'inventory/web/icons/dosi-192.png','inventory/web/icons/dosi-512.png',
     'inventory/web/styles.css','inventory/web/app.js','inventory/web/ui.js','inventory/web/analysis.js','inventory/web/theme.js','render.yaml')
   const tree=git('write-tree')
   const changed=git('diff','--cached','--name-only',base)
