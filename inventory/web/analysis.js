@@ -1,4 +1,4 @@
-import {esc,fmt,status,icon} from './ui.js'
+import {esc,fmt,status,icon,exportCsv} from './ui.js'
 
 const metrics={revenue:'Revenue',sold:'Packs sold',returned:'Returns'}
 const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:0,maximumFractionDigits:2})
@@ -111,13 +111,14 @@ function select(f,id,title,choices){
   const list=Array.isArray(choices)?choices:Object.entries(choices)
   return `<label>${title}<select id="insight-${id}" data-filter="${id}">${list.map(([value,text])=>`<option value="${esc(value)}" ${f[id]===value?'selected':''}>${esc(text)}</option>`).join('')}</select></label>`
 }
-function controls(data,m){
+function controls(data,m,compactView){
   const {f,start,end}=m
   const unique=key=>[...new Set(data.variants.map(v=>v[key]))].map(k=>[k,k])
   const shops=[...new Set(data.facts.map(r=>r.client).filter(Boolean))].sort().map(n=>['shop:'+n,n])
   return `<section class="panel lens">
     <div class="toolbar"><div><h2>${rangeLabel(start,end)}</h2><small>${m.length} days · Choose the end date above</small></div>
     <div class="segments">${[['7','7 days'],['30','30 days'],['90','90 days'],['mtd','This month'],['12m','12 months'],['custom','Custom']].map(([id,title])=>`<button data-range="${id}" aria-pressed="${id===f.range}">${title}</button>`).join('')}</div></div>
+    ${compactView?`<details class="report-filters" ${f.range==='custom'?'open':''}><summary>${icon('filters')} Filters ${icon('more')}</summary>`:''}
     <div class="slicers">
     ${f.range==='custom'?`<label>Start date<input type="date" min="${shift(end,-365)}" max="${end}" value="${start}" data-filter="from"></label>`:''}
     ${select(f,'product','Product',[['','All products'],...unique('product')])}
@@ -126,7 +127,7 @@ function controls(data,m){
     ${select(f,'stock','Stock at end',{'':'All stock','In stock':'In stock','Out of stock':'Out of stock'})}
     ${select(f,'pricing','Daily price',{'':'All packs',priced:'Price set',missing:'Unpriced'})}
     ${select(f,'comparison','Comparison',{on:'Prior period',off:'Off'})}
-    <button data-report="reset">Reset filters</button></div>
+    <button data-report="reset">Reset filters</button></div>${compactView?'</details>':''}
     </section>`
 }
 function cards(m){
@@ -247,10 +248,10 @@ function actions(m){
       ${recent.map(([n,r])=>`<div class="transaction"><div>${esc(n)}<small>${m.clientDays.get(n).size} buying days · ${fmt(r.sold)} packs</small></div><b>${cash(r.revenue)}</b></div>`).join('')}
     </section></div>`
 }
-export function dashboard(data){
+export function dashboard(data,compactView=false){
   if(!data.facts) return '<p>Loading analysis…</p>'
   const m=analyze(data,filters)
-  return `<div class="insights">${controls(data,m)}${cards(m)}
+  return `<div class="insights">${controls(data,m,compactView)}${cards(m)}
     ${!m.now.length?'<p class="finding">No matching sales or returns. Change the date range or reset the filters.</p>':''}
     ${trend(m)}${insights(m)}<div class="report-grid">${ranking(m)}${patterns(m)}</div>${actions(m)}
     <div class="toolbar"><small>Saved sales and returns only · Includes corrections</small><button data-report="csv">${icon('export')} Export filtered data</button></div></div>`
@@ -269,11 +270,8 @@ export function csv(m){
 }
 export function updateReport(data,d){
   if(d.report==='csv'){
-    const m=analyze(data,filters),a=document.createElement('a')
-    a.href=URL.createObjectURL(new Blob(['\uFEFF',csv(m)],{type:'text/csv;charset=utf-8'}))
-    a.download=`sales-${m.start}-${m.end}.csv`
-    a.click()
-    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+    const m=analyze(data,filters)
+    exportCsv(`sales-${m.start}-${m.end}.csv`,csv(m))
     return false
   }
   if(d.report==='reset') filters=defaults()

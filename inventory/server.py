@@ -132,6 +132,11 @@ def api(action):
         require(post,'Unknown endpoint.',404)
         if action in ('sheet','entry'):
             save_sheet(action=='entry')
+        elif action in ('client','delete-client','restore-client'):
+            manage_client(action)
+        elif action=='payment':
+            if record_payment():
+                return jsonify(ok=True,replayed=True)
         elif action in ('staff','delete-staff'):
             manage_staff(action=='delete-staff')
         elif action=='variant':
@@ -238,12 +243,14 @@ def movement():
         return jsonify(ok=True,replayed=True)
     require(not closed(g.today),'Today is closed. No further changes are allowed.',409)
     kind=field('kind')
-    require(kind in ('sale','return','receipt','damage','gain','loss') or
-            (g.admin and kind in ('issue','unload','opening')))
+    require(kind in ('sale','return') or
+            (g.admin and kind in ('opening','receipt','damage','gain','loss','issue','unload')))
     if 'version' in b:
         require(b['version']==one('SELECT version FROM inventory_revision')['version'],
                 'Inventory changed. Reopen the form to review the current counts.',409)
     note=field('note',160,kind in ('sale','return','damage','gain','loss'))
+    if kind in ('sale','return'):
+        note=active_client(note)
     carrier=b.get('carrier')
     if carrier is not None:
         integer(carrier)
@@ -285,9 +292,46 @@ def movement():
 
 
 COLUMNS=('opening','added','sold','returned','adjusted')
+# The ledger had no reliable payment history before this Indian business day.
+SETTLEMENTS_FROM='2026-12-29'
 
 def clean_client(name):
     return ' '.join(name.split())
+
+def directory():
+    # Import existing names virtually, so a hosted upgrade needs no data rewrite.
+    if 'directory' not in g:
+        names=rows("""SELECT client FROM client_lines UNION SELECT note AS client FROM movements
+                      WHERE kind IN ('sale','return') ORDER BY client""")
+        g.directory={}
+        for r in names:
+            name=clean_client(r['client'])
+            if name:
+                g.directory.setdefault(name.casefold(),dict(name=name,active=True))
+        for r in rows('SELECT * FROM client_directory'):
+            g.directory[r['client_key']]=dict(name=r['name'],active=r['active'])
+    return g.directory
+
+def active_client(name):
+    require(isinstance(name,str) and name.strip() and len(name)<=160,'Select a client.',400)
+    client=directory().get(clean_client(name).casefold())
+    require(client and client['active'],'Select an active client. The founder can add or restore clients.',409)
+    return client['name']
+
+def manage_client(action):
+    require(g.admin)
+    name=clean_client(field('client',160))
+    key=name.casefold()
+    client=directory().get(key)
+    if action=='client':
+        require(not client,'Client already exists. Check deleted clients to restore a shop.',409)
+        g.c.execute('INSERT INTO client_directory(client_key,name) VALUES(%s,%s)',(key,name))
+    else:
+        active=action=='restore-client'
+        require(client and client['active']!=active,'Client list changed. Refresh and try again.',409)
+        g.c.execute("""INSERT INTO client_directory(client_key,name,active) VALUES(%s,%s,%s)
+                       ON CONFLICT(client_key) DO UPDATE SET active=excluded.active""",
+                    (key,client['name'],active))
 
 def client_rows(start,end):
     # Older sale/return forms stored the shop name in movements.note.
@@ -313,7 +357,7 @@ def linked(day):
 def entry_rows(current,counts):
     kind=field('kind')
     require(kind in ('sale','return','assign_sale','assign_return','correct_sale','correct_return'))
-    name=clean_client(field('client',160))
+    name=active_client(field('client',160))
     note=field('note',160,False)
     items=g.body.get('items')
     require(isinstance(items,list) and 0<len(items)<=200,'Enter at least one quantity.',400)
@@ -355,7 +399,7 @@ def analysis_rows(start,end,daily,price_on):
                sum(CASE WHEN kind IN ('return','assign_return','correct_return') THEN qty ELSE 0 END) AS returned
         FROM events GROUP BY business_day,variant,client ORDER BY business_day DESC,client""",
         start,end,start,end)
-    names={}
+    names={key:c['name'] for key,c in directory().items()}
     facts=defaultdict(lambda:[0,0])
     for r in daily:
         facts[r['day'],r['variant'],'']=[r['sold'],r['returned']]
@@ -392,7 +436,7 @@ def report(day,view):
         i=bisect_right(series,d,key=lambda x:x[0])
         return series[i-1][1] if i else None
     clients=client_rows(start,day) if view=='clients' else []
-    names={}
+    names={key:c['name'] for key,c in directory().items()}
     for r in clients:
         name=clean_client(r['client'])
         r['client']=names.setdefault(name.casefold(),name)
@@ -425,7 +469,103 @@ def report(day,view):
                 bucket['unpriced']+=r['sold']
     if view=='analysis':
         return dict(months=months,facts=analysis_rows(start,day,daily,price_on))
-    return dict(clients=clients,total=total)
+    return dict(clients=clients,total=total,**settlements(day,clients))
+
+def settlements(day,clients):
+    # A bill is the sum of a client's priced sales on a business day, after corrections.
+    start=SETTLEMENTS_FROM
+    accounts={k:dict(**c,billed=0,paid=0,unpriced=0,bills={},payments=[]) for k,c in directory().items()}
+    for r in clients:
+        if r['day']<start or not r['kind'].endswith('sale') or not r['client']:
+            continue
+        account=accounts[r['client'].casefold()]
+        bill=account['bills'].setdefault(r['day'],dict(sold=0,amount=0,unpriced=0))
+        qty=-r['qty'] if r['kind']=='correct_sale' else r['qty']
+        bill['sold']+=qty
+        if r['price'] is None:
+            bill['unpriced']+=qty
+            account['unpriced']+=qty
+        else:
+            bill['amount']+=qty*r['price']
+            account['billed']+=qty*r['price']
+    payments=rows("""SELECT p.client_key,p.request_id::text AS id,p.business_day::text AS day,
+                            to_char(p.recorded,'HH24:MI') AS time,p.author,p.amount_paise AS amount,
+                            p.note,p.reversal_of::text,undo.request_id IS NOT NULL AS reversed
+                     FROM client_payments p LEFT JOIN client_payments undo
+                     ON undo.reversal_of=p.request_id AND undo.business_day<=%s
+                     WHERE p.business_day<=%s ORDER BY p.recorded DESC""",day,day)
+    for p in payments:
+        account=accounts[p.pop('client_key')]
+        account['payments'].append(p)
+        account['paid']+=-p['amount'] if p['reversal_of'] else p['amount']
+    for account in accounts.values():
+        account['balance']=account['billed']-account['paid']
+    return dict(settlementsFrom=start,accounts=list(accounts.values()))
+
+def record_payment():
+    require(field('day')==str(g.today),'Record payments on today’s date.',409)
+    key=clean_client(field('client',160)).casefold()
+    shop=directory().get(key)
+    require(shop,'Unknown client.',409)
+    try:
+        rid=uuid.UUID(field('request_id'))
+        undo=uuid.UUID(field('reversal_of')) if 'reversal_of' in g.body else None
+    except ValueError:
+        abort(400)
+    require(not undo or g.admin)
+    note=field('note',160,bool(undo))
+    amount=integer(g.body.get('amount'),1,10**14)
+    previous=one('SELECT * FROM client_payments WHERE request_id=%s',rid)
+    if previous:
+        require(previous['author']==g.uid and previous['client_key']==key and previous['amount_paise']==amount
+                and previous['reversal_of']==undo and previous['note']==note,'Payment reference already used.',409)
+        return True
+    require(g.body.get('version')==one('SELECT version FROM inventory_revision')['version'],
+            'Balances changed. Reopen the payment form to review the latest amount.',409)
+    if undo:
+        require(one("""SELECT 1 FROM client_payments WHERE request_id=%s AND client_key=%s
+                       AND amount_paise=%s AND reversal_of IS NULL
+                       AND NOT EXISTS (SELECT 1 FROM client_payments WHERE reversal_of=%s)""",undo,key,amount,undo),
+                'This payment cannot be reversed.',409)
+    else:
+        accounts=report(g.today,'clients')['accounts']
+        account=next(a for a in accounts if a['name']==shop['name'])
+        require(amount<=account['balance'],'Payment exceeds this client’s outstanding balance.',409)
+    # A deleted client may still owe money. Collection never reactivates a shop.
+    g.c.execute('INSERT INTO client_directory(client_key,name) VALUES(%s,%s) ON CONFLICT DO NOTHING',
+                (key,shop['name']))
+    g.c.execute("""INSERT INTO client_payments(request_id,client_key,author,business_day,amount_paise,reversal_of,note)
+                   VALUES(%s,%s,%s,current_date,%s,%s,%s)""",(rid,key,g.uid,amount,undo,note))
+
+def grid_lines(item,diffs):
+    """Assign only the new packs. Reductions of linked packs use client corrections."""
+    pending={'sale':max(0,diffs['sold']), 'return':max(0,diffs['returned'])}
+    lines=item.get('clients',[])
+    require(isinstance(lines,list) and len(lines)<=200,'Invalid client list.',400)
+    result=[]
+    for line in lines:
+        require(isinstance(line,dict) and line.get('kind') in ('sale','return'),'Invalid client entry.',400)
+        name=line.get('client')
+        require(isinstance(name,str) and name.strip() and len(name)<=160,'Enter a client name.',400)
+        kind=line['kind']
+        qty=integer(line.get('qty'))
+        pending[kind]-=qty
+        result.append((active_client(name),kind,qty,''))
+    require(not any(pending.values()),'Assign every new sale and return to a client. Check the pack totals.',400)
+    return result
+
+def scoped_lines(item,old,counts,client):
+    """Translate a single shop's new totals into signed warehouse changes."""
+    require('clients' not in item,'Choose one client or split the sale.',400)
+    lines=[]
+    for column,kind in [('sold','sale'),('returned','return')]:
+        previous=counts[old['id'],kind,client.casefold()]
+        change=integer(item.get(column),0)-previous
+        item[column]=old[column]+change
+        if change:
+            counts[old['id'],kind]+=change
+            lines.append((client,kind if change>0 else 'correct_'+kind,abs(change),''))
+    return lines
 
 def save_sheet(entry=False):
     try:
@@ -443,14 +583,22 @@ def save_sheet(entry=False):
     require(g.body.get('version')==version,'Someone else saved changes. Reload the table and review your entries.',409)
     current={v['id']:v for v in sheet(day)}
     counts=linked(day)
+    scope=active_client(g.body['client']) if not entry and 'client' in g.body else None
     changes=entry_rows(current,counts) if entry else g.body.get('rows')
     require(isinstance(changes,list) and 0<len(changes)<=200,'No changes.',400)
+    revisions=1
     for item in changes:
         require(isinstance(item,dict),'Invalid row.',400)
         key=integer(item.get('id'))
         old=current.pop(key,None)
         require(old,'Unknown or repeated pack.',400)
+        if scope:
+            lines=scoped_lines(item,old,counts,scope)
         diffs={k:integer(item.get(k),-1000000 if k=='adjusted' else 0)-old[k] for k in COLUMNS}
+        require(g.admin or not any(diffs[k] for k in ('opening','added','adjusted')),
+                'Only the founder can change opening, added or adjusted stock.')
+        if not scope:
+            lines=[item['entry']] if entry else grid_lines(item,diffs)
         require(item['sold']>=counts[key,'sale'] and item['returned']>=counts[key,'return'],
                 f"{old['product']} {old['pack']}: check unassigned packs or correct the client entry first.",409)
         price=item.get('price')
@@ -476,13 +624,28 @@ def save_sheet(entry=False):
         require(one("""UPDATE balances SET packets=packets+%s WHERE variant=%s AND location=0
                        AND packets+%s>=0 RETURNING packets""",change,key,change),
                 f"{old['product']} {old['pack']}: check stock and outstanding holdings.",409)
-        g.c.execute("""INSERT INTO sheet_edits(revision,variant,author,business_day,
-                       opening,added,sold,returned,adjusted,price,previous_price,correction_reason,day_only)
-                       VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                    (version+1,key,g.uid,day,*diffs.values(),price,old['price'],reason,day<g.today))
-        if entry:
-            g.c.execute("""INSERT INTO client_lines(revision,variant,client,kind,qty,note)
-                           VALUES(%s,%s,%s,%s,%s,%s)""",(version+1,key,*item['entry']))
+        # Each revision supports one client per pack. Split the audit trail within
+        # this locked transaction, applying the net balance and price change once.
+        revisions=max(revisions,len(lines))
+        for i,line in enumerate(lines or [None]):
+            delta=diffs.copy() if i==0 else dict.fromkeys(COLUMNS,0)
+            if lines and not entry:
+                for kind,column in [('sale','sold'),('return','returned')]:
+                    if scope:
+                        delta[column]=diffs[column] if line[1].endswith(kind) else 0
+                    else:
+                        delta[column]=min(delta[column],0)+(line[2] if line[1]==kind else 0)
+            revision=version+1+i
+            g.c.execute("""INSERT INTO sheet_edits(revision,variant,author,business_day,
+                           opening,added,sold,returned,adjusted,price,previous_price,correction_reason,day_only)
+                           VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                        (revision,key,g.uid,day,*delta.values(),price,price if i else old['price'],reason,day<g.today))
+            if line:
+                g.c.execute("""INSERT INTO client_lines(revision,variant,client,kind,qty,note)
+                               VALUES(%s,%s,%s,%s,%s,%s)""",(revision,key,*line))
+    # api() increments once for every write.
+    if revisions>1:
+        g.c.execute('UPDATE inventory_revision SET version=version+%s',(revisions-1,))
 
 def state():
     try:
@@ -554,22 +717,28 @@ def details(day,stats,version,tag,edits):
                     GROUP BY m.id ORDER BY m.id DESC''',day,g.admin,g.uid,g.uid)
     view=request.args.get('view')
     extra=report(day,view) if view in ('clients','analysis') else {}
-    names=rows("""SELECT client FROM client_lines UNION SELECT note AS client FROM movements
-                  WHERE kind IN ('sale','return')""")
-    names=sorted({clean_client(r['client']).casefold():clean_client(r['client']) for r in names}.values(),key=str.casefold)
+    shops=directory()
+    names=sorted((c['name'] for c in shops.values() if c['active']),key=str.casefold)
+    # Include all authors' quantities even when the employee activity feed is restricted.
+    totals=[dict(variant=k[0],kind=k[1],client=shops[k[2]]['name'],qty=n)
+            for k,n in linked(day).items() if len(k)==3 and n and k[2] in shops]
     return jsonify(user=g.me,day=str(day),today=str(g.today),closed=closed(day),version=version,
-                   clientNames=names,**extra,
+                   clientNames=names,clientTotals=totals,**extra,
                    tag=tag,edits=edits,variants=stats,staff=staff,holdings=holdings,history=history)
 
 @app.get('/dashboard')
 def dashboard():
     return redirect('/dashboard/')
 
+@app.get('/dashboard/icons/<file>')
+def dashboard_icon(file):
+    return send_from_directory(ROOT/'inventory/web/icons',file)
+
 @app.get('/dashboard/')
 @app.get('/dashboard/<file>')
 def assets(file='index.html'):
     return send_from_directory(ROOT/'inventory/web',file,
-                               mimetype='text/javascript' if file.endswith('.js') else None)
+                               mimetype={'.js':'text/javascript','.webmanifest':'application/manifest+json'}.get(Path(file).suffix))
 
 @app.get('/')
 @app.get('/<path:file>')
@@ -600,6 +769,8 @@ if __name__=='__main__':
         import subprocess
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
+            with db() as c:
+                SETTLEMENTS_FROM=str(c.execute('SELECT current_date AS d').fetchone()['d'])
             subprocess.run(['node','tests/inventory.mjs',BASE],check=True)
             # Advance the calendar in the disposable database only.
             with db() as c:
@@ -620,6 +791,17 @@ if __name__=='__main__':
                     assert one('SELECT packets FROM balances WHERE variant=%s AND location=0',
                                snapshot['variants'][0]['id'])['packets']==94
                     print('PASS next-day opening and daily reset')
+                    # Yesterday's sales are visible in history but outside the opening balance.
+                    prior=report(g.today-timedelta(days=1),'clients')
+                    assert prior['total']['revenue'] and all(a['balance']==0 for a in prior['accounts'])
+                    SETTLEMENTS_FROM=str(g.today-timedelta(days=1))
+                    yesterday=report(g.today-timedelta(days=1),'clients')
+                    today=report(g.today,'clients')
+                    def dawat(report):
+                        return next(a for a in report['accounts'] if a['name']=='Dawat')
+                    assert dawat(yesterday)['balance']==2550 and not dawat(yesterday)['payments']
+                    assert dawat(today)['balance']==1055 and dawat(today)['paid']==1495
+                    print('PASS zero opening debt, carried bills and date-specific receipts')
                     # Move the fixture across a calendar boundary, then reprice one pack.
                     g.c.execute("UPDATE movements SET business_day=date_trunc('month',current_date)::date-1")
                     g.c.execute("UPDATE sheet_edits SET business_day=date_trunc('month',current_date)::date-1")

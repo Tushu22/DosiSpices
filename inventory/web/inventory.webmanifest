@@ -1,0 +1,14 @@
+{
+  "name": "Dosi Spices Inventory",
+  "short_name": "Dosi Inventory",
+  "id": "/dashboard/",
+  "start_url": "/dashboard/",
+  "scope": "/dashboard/",
+  "display": "standalone",
+  "background_color": "#faf9f6",
+  "theme_color": "#ae261e",
+  "icons": [
+    {"src":"icons/dosi-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icons/dosi-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

@@ -1,4 +1,8 @@
 const paths = {
+  right:'M9 5l7 7-7 7', check:'M5 12l4 4L19 6', minus:'M5 12h14',
+  dots:'M5 12h.2M12 12h.2M19 12h.2M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+  calendar:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2',
+  filters:'M3 7h3m4 0h11M3 17h11m4 0h3M6 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   clients:'M3 11h18l-2-7H5zM5 11v10h14V11M9 21v-6h6v6',
   analysis:'M3 3v18h18M7 17v-5m5 5V6m5 11V9',
   stock:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
@@ -31,6 +35,19 @@ export function weight(list,key){
     else unknown+=v[key]
   }
   return fmt(grams/1000)+' kg'+(unknown?' + '+fmt(unknown)+' sachets':'')
+}
+export function exportCsv(name,contents){
+  const text='\uFEFF'+contents
+  const native=globalThis.DosiExport??globalThis.webkit?.messageHandlers?.DosiExport
+  if(native?.postMessage){
+    native.postMessage(name+'\n'+text)
+    return
+  }
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}))
+  a.download=name
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 export async function api(path,body){
   const r=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})

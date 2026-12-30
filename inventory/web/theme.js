@@ -5,7 +5,7 @@
   let choice
   try{choice=localStorage.getItem(key)}catch{}
   function apply(){
-    const dark=choice==='dark'||(choice!=='light'&&system.matches)
+    const dark=choice==='dark'||(choice!=='light'&&(document.documentElement.dataset.bundled==='true'||system.matches))
     document.documentElement.dataset.theme=dark?'dark':'light'
     document.querySelector('meta[name="theme-color"]').content=dark?'#171614':'#faf9f6'
   }

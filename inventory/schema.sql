@@ -84,10 +84,30 @@ CREATE TABLE IF NOT EXISTS client_lines (
   PRIMARY KEY(revision,variant),
   FOREIGN KEY(revision,variant) REFERENCES sheet_edits(revision,variant)
 );
+-- The normalized key is also used to match pre-directory shop names in the ledger.
+CREATE TABLE IF NOT EXISTS client_directory (
+  client_key text PRIMARY KEY,
+  name text NOT NULL,
+  active boolean NOT NULL DEFAULT true
+);
+CREATE TABLE IF NOT EXISTS client_payments (
+  request_id uuid PRIMARY KEY,
+  client_key text NOT NULL REFERENCES client_directory,
+  author integer NOT NULL REFERENCES staff,
+  business_day date NOT NULL,
+  recorded timestamptz NOT NULL DEFAULT clock_timestamp(),
+  amount_paise bigint NOT NULL CHECK (amount_paise>0),
+  reversal_of uuid UNIQUE REFERENCES client_payments,
+  note text NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS payments_day ON client_payments(business_day,client_key);
 DO $$ BEGIN
   IF EXISTS (SELECT FROM pg_roles WHERE rolname='dosi_inventory_app') THEN
     GRANT SELECT, INSERT ON sheet_edits TO dosi_inventory_app;
     GRANT SELECT, INSERT ON client_lines TO dosi_inventory_app;
+    REVOKE UPDATE, DELETE ON client_directory, client_payments FROM dosi_inventory_app;
+    GRANT SELECT, INSERT, UPDATE(active) ON client_directory TO dosi_inventory_app;
+    GRANT SELECT, INSERT ON client_payments TO dosi_inventory_app;
     GRANT UPDATE(name,username,password_hash,role,active) ON staff TO dosi_inventory_app;
   END IF;
 END $$;
