@@ -21,6 +21,15 @@ for (const product of products) {
   assert(Object.hasOwn(categories, category), id)
   assert([width, height].every(n => Number.isInteger(n) && n > 0), id)
   for (const key of ['name', 'description', 'detail', 'alt']) assert(product[key]?.trim(), id + ' missing ' + key)
+  if (product.photos) {
+    const labels = new Set()
+    for (const photo of [product, ...product.photos]) {
+      assert(/^[a-z0-9-]+$/.test(photo.id) && photo.alt?.trim(), id + ' invalid photo')
+      assert([photo.width, photo.height].every(n => Number.isInteger(n) && n > 0), photo.id)
+      assert(photo.label?.trim() && !labels.has(photo.label), id + ' invalid photo label')
+      labels.add(photo.label)
+    }
+  }
 }
 
 const recipes = JSON.parse(read('src/recipes.json'))
@@ -50,28 +59,63 @@ function recipeCard(recipe) {
 }
 const recipeHtml = recipes.map(recipeCard).join('\n')
 
+// Use the same front of pack in the collection, catalogue and detail gallery.
+function views(product) {
+  const photos = product.photos || []
+  return product.style ? [product, ...photos] : [...photos, product]
+}
+
+function picture(photo, priority = false) {
+  const { id, width, height, alt, style } = photo
+  const src = 'assets/products/' + id + '.jpg'
+  const img = `<img src="${src}" alt="${escape(alt)}" width="${width}" height="${height}" ${priority ? 'fetchpriority="high"' : 'loading="lazy"'}>`
+  if (style) return `<span class="studio ${escape(style)}" data-photo="${id}"><span>${img}</span></span>`
+  return img
+}
+
+function gallery(product) {
+  if (!product.photos) return `<div class="detail-photo">${picture(product, true)}</div>`
+  const slides = views(product).map((photo, index) =>
+    `<label class="view-choice"><input type="radio" name="view" value="${photo.id}"${index ? '' : ' checked'}>${escape(photo.label)}</label>
+      <div class="view-panel">${picture(photo, !index)}</div>`)
+  return `<div class="gallery" role="group" aria-label="Product photos">${slides.join('\n      ')}</div>`
+}
+
 const cardTemplate = read('src/product-card.html')
-function card(product, featured) {
+function card(product) {
   const { id, category } = product
+  const cover = views(product)[0]
+  const backdrop = cover.style || cover.width * 4 === cover.height * 3 ? '' :
+    `<img class="pack-backdrop" loading="lazy" src="assets/products/${cover.id}.jpg" alt="">`
   const values = Object.fromEntries(Object.entries(product).map(([key, value]) => [key, escape(value)]))
   return render(cardTemplate, {
     ...values, diagonal, page: productFile(id), label: escape(product.badge || categories[category]),
-    backdrop: product.width * 4 === product.height * 3 ? '' :
-      `<img class="pack-backdrop" loading="lazy" src="assets/products/${id}.jpg" alt="">`,
+    photo: backdrop + picture(cover),
+    bulk: cover.style === 'bag' ? ' data-bulk' : '',
     dishes: escape(dishes.get(id).join(' ')),
-    link: featured ? productFile(id) : 'contact.html?product=' + id + '#enquiry',
-    action: featured ? 'Details' : 'Enquire'
+    link: 'contact.html?product=' + id + '#enquiry',
+    action: 'Enquire'
   })
 }
 
+const featuredTemplate = read('src/featured-card.html')
+const featured = products.filter(p => p.featured)
+  .sort((a, b) => a.featured - b.featured)
+  .map(product => render(featuredTemplate, {
+    id: product.id, name: escape(product.shortName || product.name), page: productFile(product.id),
+    photo: picture(views(product)[0]), diagonal
+  }))
+
 const parts = {
+  teja: views(products.find(p => p.id === 'teja-gold')).map(photo => picture(photo, true)).join(''),
   whatsappUrl: 'https://wa.me/918827051510?text=Hi%20Dosi%20Spices%2C%20I%27d%20like%20to%20enquire%20about%20your%20spices.',
   arrow, diagonal, spiceReel, spiceNames, menu: menu(recipes),
   trade: render(read('src/trade.html'), { diagonal }),
   recipes: recipeHtml,
   js: version('js/main.js'), css: version('css/styles.css'),
-  products: products.map(p => card(p, false)).join('\n          '),
-  featured: products.filter(p => p.featured).map(p => card(p, true)).join('\n          '),
+  products: products.map(card).join('\n          '),
+  featured: featured.join('\n          '),
+  preview: featured.slice(0, 3).join('\n          '),
   options: products.map(p => `<option value="${p.id}">${escape(p.name)}</option>`).join('\n                    '),
   count: products.length
 }
@@ -124,6 +168,7 @@ for (const product of products) {
     : alternatives.map(p => `<a href="${productFile(p.id)}">${escape(p.name)}</a>`)
   const values = Object.fromEntries(Object.entries(product).map(([key, value]) => [key, escape(value)]))
   const main = render(detailTemplate, {
+    gallery: gallery(product),
     ...values, category: escape(categories[category]),
     tip: product.tip ? `<p class="detail-tip">${escape(product.tip)}</p>` : "",
     pairings: links.length ? `<div class="pairings"><h2>${pairings.length ? 'Cook with this spice' : 'More in this range'}</h2>${links.join(' ')}</div>` : ''

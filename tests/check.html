@@ -44,10 +44,16 @@ async function run() {
         check(seal.width >= 60 && seal.left >= 0 && seal.right <= doc.documentElement.clientWidth &&
           (seal.left > actions.right || seal.top > actions.bottom), 'Seal visible and clear of actions at ' + width)
         check(width <= 800 ? image.top > actions.bottom : image.left > actions.right, 'Hero photo clear of links at ' + width)
+        const tiles = [...doc.querySelectorAll('#collection .product-card')]
+        const shots = tiles.map(tile => tile.querySelector('.studio').dataset.photo)
+        check(shots.join('|') === 'chicken-box|garam-box|mutton-box|haldi-bulk|chilli-bulk|dhaniya-bulk', 'Featured pack order')
+        check(tiles.every(tile => tile.querySelector('a').pathname === '/products/' + tile.id + '/'), 'Featured detail links')
+        const boxes = tiles.map(tile => tile.getBoundingClientRect())
+        check(boxes.every((box, i) => box.top === boxes[i < 3 ? 0 : 3].top && box.left === boxes[i % 3].left)
+          && boxes[3].top > boxes[0].bottom && boxes[2].right <= shelf.right + 1, 'Two rows of three at ' + width)
         if (width <= 680) {
-          for (const row of doc.querySelectorAll('.shelf .grid')) {
-            check(row.scrollWidth > row.clientWidth && frame.contentWindow.getComputedStyle(row).scrollSnapType.includes('x'), 'Swipeable featured row')
-          }
+          const row = doc.querySelector('.menu-preview')
+          check(row.scrollWidth > row.clientWidth && frame.contentWindow.getComputedStyle(row).scrollSnapType.includes('x'), 'Swipeable dish ideas')
         }
         const reel = doc.querySelector('.hero .spice-reel')
         const reelStyle = frame.contentWindow.getComputedStyle(reel)
@@ -112,6 +118,13 @@ async function run() {
       const detail = await load(href, width)
       check(detail.querySelector('h1').textContent === name, 'Product detail ' + name)
       check(detail.querySelector('.detail-links a').href.includes('/contact/?product='), 'Product CTA')
+      for (const choice of detail.querySelectorAll('.view-choice input')) {
+        choice.click()
+        const panels = [...detail.querySelectorAll('.view-panel')].filter(el => el.offsetWidth)
+        check(panels.length === 1, 'Single selected photo for ' + name)
+        const img = panels[0].querySelector('img')
+        check(img.src.endsWith('/' + choice.value + '.jpg') && img.alt, 'Photo for ' + choice.value)
+      }
     }
     const missing = await load('/missing/nested/page', width)
     check(missing.querySelector('.missing') && missing.querySelector('link[rel=stylesheet]').sheet, 'Nested 404')
@@ -124,7 +137,7 @@ async function run() {
   check(trade.querySelector('#cf-interest').value === 'distribution', 'Trade enquiry')
   const catalog = await load('/products/?category=ground', 390)
   const visible = () => [...catalog.querySelectorAll('.product-card')].filter(c => c.offsetWidth)
-  check(visible().length === 4, 'Category link')
+  check(visible().length === 5, 'Category link')
   const search = catalog.querySelector('input')
   search.value = 'Turmeric'
   search.dispatchEvent(new Event('input'))
@@ -137,7 +150,17 @@ async function run() {
   catalog.querySelector('[data-filter="blends"]').click()
   check(!visible().length, 'Empty results')
   catalog.querySelector('#reset-search').click()
-  check(visible().length === 11, 'Reset')
+  check(visible().length === 12, 'Reset')
+  catalog.querySelector('[data-filter="bulk"]').click()
+  check(visible().map(c => c.id).join('|') === 'haldi-powder|lal-mirch-powder|dhaniya-powder', '10 kg range')
+  catalog.querySelector('#reset-search').click()
+  search.value = 'teja gold'
+  search.dispatchEvent(new Event('input'))
+  check(visible().length === 1 && visible()[0].id === 'teja-gold', 'One listing for both Teja Gold packs')
+  const teja = await load(visible()[0].querySelector('h3 a').href, 390)
+  check(teja.querySelectorAll('.view-choice').length === 2, 'Both Teja Gold designs')
+  const enquiry = await load(teja.querySelector('.detail-links a').href, 390)
+  check(enquiry.querySelector('form').elements.product.value === 'teja-gold', 'Teja Gold enquiry')
   const contact = await load(url, 390)
   const form = contact.querySelector('form')
   const fields = form.elements
