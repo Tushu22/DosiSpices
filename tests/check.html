@@ -5,12 +5,43 @@
 const frame = document.querySelector('iframe')
 const report = document.querySelector('pre')
 const check = (ok, message) => { if (!ok) throw Error(message) }
+function checkNavigation(doc, width) {
+  const tabs = [...doc.querySelectorAll('.main-nav a')]
+  const header = doc.querySelector('.site-header').getBoundingClientRect()
+  const brand = doc.querySelector('.site-header .brand').getBoundingClientRect()
+  const trade = doc.querySelector('.header-cta').getBoundingClientRect()
+  const label = doc.location.pathname + ' at ' + width + 'px'
+  check(tabs.map(a => a.textContent).join('|') === 'Home|Our Story|Our Spices|Recipes|Contact', 'Navigation labels ' + label)
+  check(tabs.map(a => a.pathname).join('|') === '/|/about/|/products/|/recipes/|/contact/', 'Navigation paths ' + label)
+  const row = tabs.map(a => a.getBoundingClientRect())
+  for (const [i, box] of row.entries()) {
+    check(box.width > 0 && box.height >= 44 && box.top === row[0].top && box.bottom <= header.bottom + .5 &&
+      box.left >= (i ? row[i - 1].right : 0) && box.right <= doc.documentElement.clientWidth &&
+      doc.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === tabs[i],
+      'Visible and tappable ' + tabs[i].textContent + ' ' + label)
+  }
+  check(row[0].top >= Math.max(brand.bottom, trade.bottom) ||
+    (row[0].left >= brand.right && row[4].right <= trade.left), 'Navigation clear of logo and trade link ' + label)
+  if (!doc.querySelector('.missing')) {
+    const active = tabs.filter(a => a.matches('.is-active[aria-current]'))
+    const path = doc.location.pathname
+    const current = path === '/index.html' ? '/' : path.startsWith('/products/') ? '/products/' : path
+    check(active.length === 1 && active[0].pathname === current, 'Active navigation ' + label)
+  }
+}
 async function load(url, width) {
   frame.width = width
   await new Promise(resolve => { frame.onload = resolve; frame.src = url })
   const doc = frame.contentDocument
   check(doc.documentElement.classList.contains('js'), 'Script failed ' + url)
   check(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, 'Overflow ' + url + ' at ' + width)
+  checkNavigation(doc, width)
+  if (width === 390 && CSS.supports('-webkit-tap-highlight-color', 'transparent')) {
+    for (const control of doc.querySelectorAll('a, button, label, input, select, textarea, [tabindex]')) {
+      check(doc.defaultView.getComputedStyle(control).webkitTapHighlightColor === 'rgba(0, 0, 0, 0)',
+        'Unexpected tap highlight on ' + control.outerHTML.slice(0, 70) + ' at ' + url)
+    }
+  }
   const chat = doc.querySelector('.wa-float')
   const box = chat.getBoundingClientRect()
   check(chat.href === doc.querySelector('.whatsapp').href && chat.href.startsWith('https://wa.me/918827051510?text='), 'WhatsApp destination')
@@ -45,8 +76,8 @@ async function run() {
           (seal.left > actions.right || seal.top > actions.bottom), 'Seal visible and clear of actions at ' + width)
         check(width <= 800 ? image.top > actions.bottom : image.left > actions.right, 'Hero photo clear of links at ' + width)
         const tiles = [...doc.querySelectorAll('#collection .product-card')]
-        const shots = tiles.map(tile => tile.querySelector('.studio').dataset.photo)
-        check(shots.join('|') === 'chicken-box|garam-box|mutton-box|haldi-bulk|chilli-bulk|dhaniya-bulk', 'Featured pack order')
+        const shots = tiles.map(tile => tile.querySelector('.pack img:not(.pack-backdrop)').src.split('/').pop())
+        check(shots.join('|') === 'chicken-box.jpg|garam-box.jpg|mutton-box.jpg|haldi-powder.jpg|lal-mirch-powder.jpg|poha-masala.jpg', 'Featured pack order')
         check(tiles.every(tile => tile.querySelector('a').pathname === '/products/' + tile.id + '/'), 'Featured detail links')
         const boxes = tiles.map(tile => tile.getBoundingClientRect())
         check(boxes.every((box, i) => box.top === boxes[i < 3 ? 0 : 3].top && box.left === boxes[i % 3].left)
@@ -59,35 +90,27 @@ async function run() {
         const reelStyle = frame.contentWindow.getComputedStyle(reel)
         check(reelStyle.backgroundImage === 'none' && reelStyle.pointerEvents === 'none', 'Transparent, hover-proof reel')
         if (location.search === '?reduced') check(reduced, 'Browser must emulate reduced motion')
-        check(doc.querySelector('.motion').hidden === reduced, 'Show pause control only when motion is enabled')
+        check(!doc.querySelector('.hero button, .hero [role="button"], .reel-controls'), 'No banner controls')
         const names = doc.querySelector('.hero .spice-names')
         check(Math.abs(names.getBoundingClientRect().top - reel.getBoundingClientRect().bottom) < 1, 'Names immediately below photos')
         check([...names.querySelector('.spice-reel__group').children].map(label => label.textContent).join('|') ===
           'Haldi|Lal Mirch|Dhaniya|Green Chilli|Garam Masala|Poha Masala|Chicken Masala|Meat Masala', 'Original spice names')
         for (const row of [reel, names]) {
           const groups = row.querySelectorAll('.spice-reel__group')
-          const style = frame.contentWindow.getComputedStyle(row.querySelector('.spice-reel__track'))
-          check(style.animationName === (reduced ? 'none' : 'spice-loop'), 'Spice reel motion')
+          check(frame.contentWindow.getComputedStyle(row).pointerEvents === 'none', 'Banner ignores taps and hover')
           check(groups.length === 3 && groups[0].children.length === 8 && [...groups].every(group => group.isEqualNode(groups[0])), 'Spice reel repeat')
           check(groups[0].offsetWidth * (groups.length - 1) >= doc.documentElement.clientWidth, 'Reel coverage')
-          if (!reduced) {
-            const [loop] = row.querySelector('.spice-reel__track').getAnimations()
-            check(loop.playState === 'running', 'Reel runs continuously')
-            const duration = loop.effect.getTiming().duration
-            loop.pause()
-            loop.currentTime = 0
-            const start = groups[0].getBoundingClientRect().left
-            loop.currentTime = duration / 2
-            check(groups[0].getBoundingClientRect().left < start, 'Reel moves left')
-            loop.currentTime = duration - 1
-            check(Math.abs(groups[1].getBoundingClientRect().left - start) < 1, 'Seamless reel restart')
-            loop.play()
-            const toggle = doc.querySelector('.motion')
-            toggle.click()
-            check(style.animationPlayState === 'paused', 'Pause reel')
-            toggle.click()
-            check(style.animationPlayState === 'running', 'Resume reel')
-          }
+          const [loop] = row.querySelector('.spice-reel__track').getAnimations()
+          check(loop?.animationName === 'spice-loop' && loop.playState === 'running', 'Reel runs continuously')
+          const {duration, iterations} = loop.effect.getTiming()
+          check(iterations === Infinity && duration === (row === reel ? 42000 : 30000) * (reduced ? 2 : 1),
+            'Consistent infinite loop at ' + width)
+          loop.currentTime = 0
+          const start = groups[0].getBoundingClientRect().left
+          loop.currentTime = duration / 2
+          check(groups[0].getBoundingClientRect().left < start, 'Reel moves left')
+          loop.currentTime = duration - 1
+          check(Math.abs(groups[1].getBoundingClientRect().left - start) < 1, 'Seamless reel restart')
         }
       }
       if (page === 'about') {
@@ -124,12 +147,7 @@ async function run() {
           check(cards.length && cards.every(c => diet === 'all' || c.dataset.kind === diet), 'Recipe filter')
         }
       }
-      if (width < 1024) {
-        doc.querySelector('.nav-toggle').click()
-        check(doc.querySelector('main').inert, 'Menu open')
-        doc.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))
-        check(!doc.querySelector('main').inert, 'Menu close')
-      }
+      check(doc.querySelector('h1').getBoundingClientRect().top >= doc.querySelector('.site-header').getBoundingClientRect().bottom, 'Title clear of header ' + page)
     }
     const range = await load('/products/', width)
     const products = [...range.querySelectorAll('.product-card h3 a')].map(a => [a.href, a.textContent])
@@ -149,6 +167,20 @@ async function run() {
     check(missing.querySelector('.missing') && missing.querySelector('link[rel=stylesheet]').sheet, 'Nested 404')
     report.textContent += 'All pages at ' + width + 'px\n'
   }
+  const home = await load('/index.html', 375)
+  for (const [width,height] of [[360,800],[430,932],[600,960],[639,940],[640,360],[667,375],[759,410],[760,410],[820,1180],[1023,768],[390,844]]) {
+    frame.width = width
+    frame.height = height
+    checkNavigation(home, width)
+    check(home.documentElement.scrollWidth <= home.documentElement.clientWidth, 'Responsive homepage at ' + width)
+    for (const tab of home.querySelectorAll('.main-nav a')) {
+      tab.focus({preventScroll:true})
+      check(home.activeElement === tab, 'Keyboard navigation ' + width)
+      check(tab.matches(':focus-visible') && home.defaultView.getComputedStyle(tab).outlineStyle === 'solid',
+        'Visible keyboard focus on ' + tab.textContent + ' at ' + width)
+    }
+  }
+  frame.height = 800
   const wide = await load('/index.html', 2560)
   const photo = wide.querySelector('.hero-photo img')
   check(photo.naturalWidth >= photo.clientWidth && photo.naturalHeight >= photo.clientHeight, 'Hero photo fits at 2560px')

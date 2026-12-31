@@ -59,7 +59,7 @@ function recipeCard(recipe) {
 }
 const recipeHtml = recipes.map(recipeCard).join('\n')
 
-// Use the same front of pack in the collection, catalogue and detail gallery.
+// Lead the catalogue and detail gallery with the front of the pack.
 function views(product) {
   const photos = product.photos || []
   return product.style ? [product, ...photos] : [...photos, product]
@@ -81,16 +81,20 @@ function gallery(product) {
   return `<div class="gallery" role="group" aria-label="Product photos">${slides.join('\n      ')}</div>`
 }
 
+function cardPhoto(cover) {
+  const backdrop = cover.style || cover.width * 4 === cover.height * 3 ? '' :
+    `<img class="pack-backdrop" loading="lazy" src="assets/products/${cover.id}.jpg" alt="">`
+  return backdrop + picture(cover)
+}
+
 const cardTemplate = read('src/product-card.html')
 function card(product) {
   const { id, category } = product
   const cover = views(product)[0]
-  const backdrop = cover.style || cover.width * 4 === cover.height * 3 ? '' :
-    `<img class="pack-backdrop" loading="lazy" src="assets/products/${cover.id}.jpg" alt="">`
   const values = Object.fromEntries(Object.entries(product).map(([key, value]) => [key, escape(value)]))
   return render(cardTemplate, {
     ...values, diagonal, page: productFile(id), label: escape(product.badge || categories[category]),
-    photo: backdrop + picture(cover),
+    photo: cardPhoto(cover),
     bulk: cover.style === 'bag' ? ' data-bulk' : '',
     dishes: escape(dishes.get(id).join(' ')),
     link: 'contact.html?product=' + id + '#enquiry',
@@ -103,7 +107,7 @@ const featured = products.filter(p => p.featured)
   .sort((a, b) => a.featured - b.featured)
   .map(product => render(featuredTemplate, {
     id: product.id, name: escape(product.shortName || product.name), page: productFile(product.id),
-    photo: picture(views(product)[0]), diagonal
+    photo: cardPhoto(product.featuredOriginal ? product : views(product)[0]), diagonal
   }))
 
 const parts = {
@@ -131,7 +135,7 @@ function render(template, values) {
 
 function addPage(file, main, title, description, product) {
   const current = product ? 'products.html' : file
-  const active = layout.replace(/<nav class="(?:main-nav|mobile-nav)"[\s\S]*?<\/nav>/g,
+  const active = layout.replace(/<nav class="main-nav"[\s\S]*?<\/nav>/,
     nav => nav.replace(`href="${current}"`, `href="${current}" class="is-active" aria-current="${product ? 'true' : 'page'}"`))
   const mail = file === 'contact.html' ? '<script async src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>' : ''
   const shell = product || file === 'contact.html'

@@ -9,6 +9,7 @@
     "width": 960,
     "height": 1280,
     "featured": 4,
+    "featuredOriginal": true,
     "tip": "For an even golden colour in poha, stir the haldi into the tempering just before adding the softened rice flakes.",
     "label": "Kitchen pack",
     "photos": [
@@ -40,6 +41,7 @@
     "width": 1152,
     "height": 1280,
     "featured": 5,
+    "featuredOriginal": true,
     "tip": "For paneer tikka, mix the chilli powder into the curd first so the marinade coats each cube evenly.",
     "label": "Pouch",
     "photos": [
@@ -57,7 +59,6 @@
     "id": "dhaniya-powder",
     "category": "ground",
     "name": "Dhaniya Powder",
-    "featured": 6,
     "description": "Ground coriander adds a light citrus note to chole, sabzi and slow-cooked gravies.",
     "detail": "₹10 sachets · Pouches · 10 kg",
     "alt": "Dosi Spices Dhaniya Powder pack with coriander seeds, fresh coriander and a bowl of ground dhaniya",
@@ -201,6 +202,8 @@
     "id": "poha-masala",
     "category": "blends",
     "name": "Hing Jeerevan Poha Masala",
+    "shortName": "Poha Masala",
+    "featured": 6,
     "description": "Super Deluxe — our signature blend for flavourful poha & snacks. Authentic taste, rich and aromatic, hygienically packed.",
     "detail": "Signature blend",
     "alt": "Dosi Spices Super Deluxe Hing Jeerevan Poha Masala — golden masala heap in a cloth sack beside a plate of poha",

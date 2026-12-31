@@ -16,49 +16,6 @@
     onScroll();
   }
 
-  /* ---------- Mobile navigation ---------- */
-  var navToggle = document.querySelector(".nav-toggle");
-  var mobileNav = document.getElementById("mobile-nav");
-  if (navToggle && mobileNav) {
-    var setNav = function (open) {
-      navToggle.setAttribute("aria-expanded", String(open));
-      mobileNav.classList.toggle("is-open", open);
-      document.body.classList.toggle("nav-open", open);
-      document.querySelectorAll("main, footer, .to-top").forEach(function (el) {
-        el.inert = open;
-      });
-    };
-    window.matchMedia("(min-width: 1024px)").addEventListener("change", function () {
-      setNav(false);
-    });
-    navToggle.addEventListener("click", function () {
-      setNav(navToggle.getAttribute("aria-expanded") !== "true");
-    });
-    mobileNav.addEventListener("click", function (e) {
-      if (e.target.closest("a")) setNav(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && mobileNav.classList.contains("is-open")) {
-        setNav(false);
-        navToggle.focus();
-      }
-    });
-  }
-
-  // One control pauses both the ingredient reel and the spice names.
-  const bannerToggle = document.querySelector('.reel-controls .motion');
-  if (bannerToggle) {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const syncBanners = () => { bannerToggle.hidden = reduced.matches; };
-    reduced.addEventListener('change', syncBanners);
-    syncBanners();
-    bannerToggle.addEventListener('click', () => {
-      const paused = bannerToggle.closest('.hero').classList.toggle('paused');
-      bannerToggle.setAttribute('aria-label', paused ? 'Play spice banners' : 'Pause spice banners');
-      bannerToggle.querySelector('path').setAttribute('d', paused ? 'M7 4v16l13-8z' : 'M6 5h4v14H6zm8 0h4v14h-4z');
-    });
-  }
-
   const diets = document.querySelectorAll('[data-diet]');
   diets.forEach(button => button.addEventListener('click', () => {
     const diet = button.dataset.diet;
